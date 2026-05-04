@@ -1,0 +1,10 @@
+[project]
+name = "cv-module"
+version = "0.1.0"
+description = "Incremental computer vision autonomy module"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+cv-module = "cv_module.main:main"
