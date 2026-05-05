@@ -8,3 +8,8 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Local Phase 1 outputs and downloaded model weights
+artifacts/
+runs/
+*.pt
