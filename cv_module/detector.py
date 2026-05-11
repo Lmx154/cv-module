@@ -60,9 +60,15 @@ class MockDetector:
 class YOLODetector:
     """Ultralytics YOLO detector."""
 
-    def __init__(self, model_path: str = "yolo11n.pt", confidence: float = 0.60) -> None:
+    def __init__(
+        self,
+        model_path: str = "yolo11n.pt",
+        confidence: float = 0.60,
+        image_size: int = 640,
+    ) -> None:
         self.model_path = model_path
         self.confidence = confidence
+        self.image_size = image_size
 
         try:
             from ultralytics import YOLO
@@ -73,7 +79,12 @@ class YOLODetector:
 
     def detect(self, frame_rgb: np.ndarray) -> list[Detection]:
         start = perf_counter()
-        results = self._model.predict(frame_rgb, conf=self.confidence, verbose=False)
+        results = self._model.predict(
+            frame_rgb,
+            conf=self.confidence,
+            imgsz=self.image_size,
+            verbose=False,
+        )
         elapsed_ms = (perf_counter() - start) * 1000.0
 
         detections: list[Detection] = []

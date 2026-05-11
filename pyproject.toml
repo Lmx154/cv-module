@@ -13,6 +13,7 @@ dependencies = [
 [project.scripts]
 cv-module = "cv_module.main:main"
 cv-dashboard = "cv_module.gui:main"
+cv-tui = "cv_module.tui:main"
 
 [build-system]
 requires = ["hatchling"]

@@ -22,6 +22,9 @@ def main() -> int:
     parser.add_argument("--device", type=int, default=config.camera_device)
     parser.add_argument("--width", type=int, default=config.frame_width)
     parser.add_argument("--height", type=int, default=config.frame_height)
+    parser.add_argument("--flip-horizontal", action="store_true", default=config.flip_horizontal)
+    parser.add_argument("--flip-vertical", action="store_true", default=config.flip_vertical)
+    parser.add_argument("--rotate", type=int, default=config.rotate, choices=[0, 90, 180, 270])
     parser.add_argument("--frames", type=int, default=30)
     parser.add_argument("--save-dir", type=Path, default=Path("artifacts/camera"))
     parser.add_argument("--display", action="store_true")
@@ -32,11 +35,15 @@ def main() -> int:
         device=args.device,
         width=args.width,
         height=args.height,
+        flip_horizontal=args.flip_horizontal,
+        flip_vertical=args.flip_vertical,
+        rotate=args.rotate,
     )
 
     try:
         camera.start()
-        print(f"camera_started backend={args.backend} frames={args.frames}")
+        transform = _transform_label(args.flip_horizontal, args.flip_vertical, args.rotate)
+        print(f"camera_started backend={args.backend} frames={args.frames} transform={transform}")
 
         for index in range(args.frames):
             start = perf_counter()
@@ -77,6 +84,17 @@ def _show_frame(frame_rgb: object) -> None:
     frame_bgr = cv2.cvtColor(frame_rgb, cv2.COLOR_RGB2BGR)
     cv2.imshow("Phase 1 Camera Test", frame_bgr)
     cv2.waitKey(1)
+
+
+def _transform_label(flip_horizontal: bool, flip_vertical: bool, rotate: int) -> str:
+    transforms: list[str] = []
+    if rotate:
+        transforms.append(f"rotate{rotate}")
+    if flip_horizontal:
+        transforms.append("flip_horizontal")
+    if flip_vertical:
+        transforms.append("flip_vertical")
+    return "+".join(transforms) if transforms else "none"
 
 
 if __name__ == "__main__":

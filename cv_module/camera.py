@@ -180,28 +180,134 @@ class Picamera2Camera:
         self._camera = None
 
 
+class TransformedCamera:
+    """Camera wrapper that transforms frames before downstream processing."""
+
+    def __init__(
+        self,
+        camera: Camera,
+        flip_horizontal: bool = False,
+        flip_vertical: bool = False,
+        rotate: int = 0,
+    ) -> None:
+        if rotate not in {0, 90, 180, 270}:
+            raise CameraError("rotate must be one of: 0, 90, 180, 270")
+
+        self.camera = camera
+        self.flip_horizontal = flip_horizontal
+        self.flip_vertical = flip_vertical
+        self.rotate = rotate
+
+    def start(self) -> None:
+        self.camera.start()
+
+    def read(self) -> CameraFrame:
+        frame = self.camera.read()
+        image = transform_image(
+            frame.image,
+            flip_horizontal=self.flip_horizontal,
+            flip_vertical=self.flip_vertical,
+            rotate=self.rotate,
+        )
+        return CameraFrame(
+            image=image,
+            frame_id=frame.frame_id,
+            timestamp=frame.timestamp,
+            source=_transformed_source(
+                frame.source,
+                flip_horizontal=self.flip_horizontal,
+                flip_vertical=self.flip_vertical,
+                rotate=self.rotate,
+            ),
+        )
+
+    def close(self) -> None:
+        self.camera.close()
+
+
+def transform_image(
+    image: np.ndarray,
+    flip_horizontal: bool = False,
+    flip_vertical: bool = False,
+    rotate: int = 0,
+) -> np.ndarray:
+    """Transform an RGB frame before detection and display."""
+    transformed = image
+
+    if rotate == 90:
+        transformed = np.rot90(transformed, k=3)
+    elif rotate == 180:
+        transformed = np.rot90(transformed, k=2)
+    elif rotate == 270:
+        transformed = np.rot90(transformed, k=1)
+    elif rotate != 0:
+        raise CameraError("rotate must be one of: 0, 90, 180, 270")
+
+    if flip_horizontal:
+        transformed = np.flip(transformed, axis=1)
+    if flip_vertical:
+        transformed = np.flip(transformed, axis=0)
+
+    return np.ascontiguousarray(transformed)
+
+
 def create_camera(
     backend: str = "auto",
     device: int = 0,
     width: int = 640,
     height: int = 480,
+    flip_horizontal: bool = False,
+    flip_vertical: bool = False,
+    rotate: int = 0,
 ) -> Camera:
     """Create a camera backend without starting it."""
     if backend == "mock":
-        return MockCamera(width=width, height=height)
-    if backend == "opencv":
-        return OpenCVCamera(device=device, width=width, height=height)
-    if backend == "picamera2":
-        return Picamera2Camera(width=width, height=height)
-    if backend == "auto":
+        camera: Camera = MockCamera(width=width, height=height)
+    elif backend == "opencv":
+        camera = OpenCVCamera(device=device, width=width, height=height)
+    elif backend == "picamera2":
+        camera = Picamera2Camera(width=width, height=height)
+    elif backend == "auto":
         try:
             import picamera2  # noqa: F401
         except ImportError:
             try:
                 import cv2  # noqa: F401
             except ImportError:
-                return MockCamera(width=width, height=height)
-            return OpenCVCamera(device=device, width=width, height=height)
-        return Picamera2Camera(width=width, height=height)
+                camera = MockCamera(width=width, height=height)
+            else:
+                camera = OpenCVCamera(device=device, width=width, height=height)
+        else:
+            camera = Picamera2Camera(width=width, height=height)
+    else:
+        raise CameraError(f"Unsupported camera backend: {backend}")
 
-    raise CameraError(f"Unsupported camera backend: {backend}")
+    if flip_horizontal or flip_vertical or rotate:
+        return TransformedCamera(
+            camera,
+            flip_horizontal=flip_horizontal,
+            flip_vertical=flip_vertical,
+            rotate=rotate,
+        )
+
+    return camera
+
+
+def _transformed_source(
+    source: str,
+    flip_horizontal: bool,
+    flip_vertical: bool,
+    rotate: int,
+) -> str:
+    transforms: list[str] = []
+    if rotate:
+        transforms.append(f"rotate{rotate}")
+    if flip_horizontal:
+        transforms.append("flip_h")
+    if flip_vertical:
+        transforms.append("flip_v")
+
+    if not transforms:
+        return source
+
+    return f"{source}+{'+'.join(transforms)}"

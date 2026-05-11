@@ -11,5 +11,6 @@ wheels/
 
 # Local Phase 1 outputs and downloaded model weights
 artifacts/
+config/dashboard_tui.json
 runs/
 *.pt

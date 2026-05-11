@@ -10,6 +10,7 @@ import time
 from dataclasses import asdict, dataclass
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from typing import Any
 
 from cv_module.camera import CameraError, create_camera
@@ -32,10 +33,18 @@ class DashboardConfig:
     camera_device: int
     width: int
     height: int
+    flip_horizontal: bool
+    flip_vertical: bool
+    rotate: int
     model: str
     confidence: float
+    inference_size: int
     mock_detector: bool
     target_fps: float
+    detect_every_frames: int
+    log_detections: bool
+    log_every_frames: int
+    log_file: Path | None
 
 
 class DetectionWorker:
@@ -48,14 +57,20 @@ class DetectionWorker:
         self._thread: threading.Thread | None = None
         self._camera = None
         self._latest_jpeg: bytes | None = None
+        self._last_log_frame = 0
         self._status: dict[str, Any] = {
             "state": CVState.SEARCH.value,
             "running": False,
             "camera_backend": config.camera_backend,
+            "transform": _transform_label(config.flip_horizontal, config.flip_vertical, config.rotate),
             "model": "mock" if config.mock_detector else config.model,
+            "inference_size": config.inference_size,
+            "detect_every_frames": config.detect_every_frames,
             "frame_id": 0,
             "source": None,
             "fps": 0.0,
+            "timing_ms": {},
+            "detections_fresh": False,
             "detections": [],
             "error": None,
         }
@@ -91,6 +106,9 @@ class DetectionWorker:
                 device=self.config.camera_device,
                 width=self.config.width,
                 height=self.config.height,
+                flip_horizontal=self.config.flip_horizontal,
+                flip_vertical=self.config.flip_vertical,
+                rotate=self.config.rotate,
             )
             self._camera.start()
         except CameraError as exc:
@@ -99,25 +117,55 @@ class DetectionWorker:
 
         self._update_status(running=True, error=None)
         previous_time = time.perf_counter()
+        last_detections: list[Detection] = []
 
         while not self._stop.is_set():
             loop_started = time.perf_counter()
             try:
+                capture_started = time.perf_counter()
                 frame = self._camera.read()
-                detections = detector.detect(frame.image)
+                capture_ms = (time.perf_counter() - capture_started) * 1000.0
+
+                detect_started = time.perf_counter()
+                should_detect = (
+                    not last_detections
+                    or self.config.detect_every_frames <= 1
+                    or (frame.frame_id - 1) % self.config.detect_every_frames == 0
+                )
+                if should_detect:
+                    detections = detector.detect(frame.image)
+                    last_detections = detections
+                else:
+                    detections = last_detections
+                detect_ms = (time.perf_counter() - detect_started) * 1000.0
+
+                draw_started = time.perf_counter()
                 overlay = draw_detections(frame.image, detections)
+                draw_ms = (time.perf_counter() - draw_started) * 1000.0
+
+                encode_started = time.perf_counter()
                 jpeg = _encode_jpeg(overlay)
+                encode_ms = (time.perf_counter() - encode_started) * 1000.0
 
                 now = time.perf_counter()
                 elapsed = max(0.0001, now - previous_time)
                 previous_time = now
                 fps = 1.0 / elapsed
+                loop_ms = (now - loop_started) * 1000.0
 
                 self._update_frame(
                     jpeg=jpeg,
                     frame_id=frame.frame_id,
                     source=frame.source,
                     fps=fps,
+                    timing_ms={
+                        "capture": round(capture_ms, 1),
+                        "detect": round(detect_ms, 1),
+                        "draw": round(draw_ms, 1),
+                        "encode": round(encode_ms, 1),
+                        "loop": round(loop_ms, 1),
+                    },
+                    detections_fresh=should_detect,
                     detections=detections,
                 )
             except (CameraError, DetectorError, RuntimeError) as exc:
@@ -135,7 +183,11 @@ class DetectionWorker:
             return MockDetector()
 
         try:
-            return YOLODetector(self.config.model, self.config.confidence)
+            return YOLODetector(
+                self.config.model,
+                self.config.confidence,
+                image_size=self.config.inference_size,
+            )
         except DetectorError as exc:
             self._set_error(str(exc))
             return None
@@ -146,6 +198,8 @@ class DetectionWorker:
         frame_id: int,
         source: str,
         fps: float,
+        timing_ms: dict[str, float],
+        detections_fresh: bool,
         detections: list[Detection],
     ) -> None:
         with self._lock:
@@ -157,10 +211,13 @@ class DetectionWorker:
                     "frame_id": frame_id,
                     "source": source,
                     "fps": round(fps, 1),
+                    "timing_ms": timing_ms,
+                    "detections_fresh": detections_fresh,
                     "detections": [_detection_to_dict(detection) for detection in detections],
                     "error": None,
                 }
             )
+        self._log_frame(frame_id, source, fps, timing_ms, detections)
 
     def _update_status(self, **values: Any) -> None:
         with self._lock:
@@ -168,6 +225,93 @@ class DetectionWorker:
 
     def _set_error(self, message: str) -> None:
         self._update_status(running=False, error=message)
+
+    def _log_frame(
+        self,
+        frame_id: int,
+        source: str,
+        fps: float,
+        timing_ms: dict[str, float],
+        detections: list[Detection],
+    ) -> None:
+        if not self.config.log_detections and self.config.log_file is None:
+            return
+
+        every = max(1, self.config.log_every_frames)
+        if frame_id - self._last_log_frame < every:
+            return
+
+        self._last_log_frame = frame_id
+        timestamp = time.time()
+        rows = [
+            {
+                "timestamp": round(timestamp, 3),
+                "frame_id": frame_id,
+                "source": source,
+                "fps": round(fps, 1),
+                "class_id": detection.class_id,
+                "class_name": detection.class_name,
+                "confidence": round(detection.confidence, 3),
+                "bbox_xyxy": [round(value, 1) for value in detection.bbox_xyxy],
+                "bbox_area": round(detection.bbox_area, 1),
+                "inference_ms": round(detection.inference_ms, 1),
+                "capture_ms": timing_ms["capture"],
+                "detect_ms": timing_ms["detect"],
+                "draw_ms": timing_ms["draw"],
+                "encode_ms": timing_ms["encode"],
+                "loop_ms": timing_ms["loop"],
+            }
+            for detection in detections
+        ]
+
+        if self.config.log_detections:
+            if rows:
+                for row in rows:
+                    print(
+                        "detected frame_id={frame_id} class={class_name} conf={confidence:.3f} "
+                        "bbox={bbox_xyxy} inference_ms={inference_ms:.1f} fps={fps:.1f} "
+                        "capture_ms={capture_ms:.1f} detect_ms={detect_ms:.1f} encode_ms={encode_ms:.1f}".format(
+                            **row
+                        ),
+                        flush=True,
+                    )
+            else:
+                print(
+                    "detected frame_id={frame_id} detections=0 fps={fps:.1f} "
+                    "capture_ms={capture} detect_ms={detect} encode_ms={encode}".format(
+                        frame_id=frame_id,
+                        fps=fps,
+                        capture=timing_ms["capture"],
+                        detect=timing_ms["detect"],
+                        encode=timing_ms["encode"],
+                    ),
+                    flush=True,
+                )
+
+        if self.config.log_file is not None:
+            self.config.log_file.parent.mkdir(parents=True, exist_ok=True)
+            with self.config.log_file.open("a", encoding="utf-8") as file:
+                if rows:
+                    for row in rows:
+                        file.write(json.dumps(row) + "\n")
+                else:
+                    file.write(
+                        json.dumps(
+                            {
+                                "timestamp": round(timestamp, 3),
+                                "frame_id": frame_id,
+                                "source": source,
+                                "fps": round(fps, 1),
+                                "detections": 0,
+                                "capture_ms": timing_ms["capture"],
+                                "detect_ms": timing_ms["detect"],
+                                "draw_ms": timing_ms["draw"],
+                                "encode_ms": timing_ms["encode"],
+                                "loop_ms": timing_ms["loop"],
+                            }
+                        )
+                        + "\n"
+                    )
 
 
 class DashboardServer(ThreadingHTTPServer):
@@ -268,10 +412,18 @@ def main() -> int:
     parser.add_argument("--device", type=int, default=config.camera_device)
     parser.add_argument("--width", type=int, default=config.frame_width)
     parser.add_argument("--height", type=int, default=config.frame_height)
+    parser.add_argument("--flip-horizontal", action="store_true", default=config.flip_horizontal)
+    parser.add_argument("--flip-vertical", action="store_true", default=config.flip_vertical)
+    parser.add_argument("--rotate", type=int, default=config.rotate, choices=[0, 90, 180, 270])
     parser.add_argument("--model", default=config.yolo_model)
     parser.add_argument("--confidence", type=float, default=config.detect_confidence)
+    parser.add_argument("--inference-size", type=int, default=config.inference_size)
     parser.add_argument("--mock-detector", action="store_true")
     parser.add_argument("--target-fps", type=float, default=10.0)
+    parser.add_argument("--detect-every-frames", type=int, default=config.detect_every_frames)
+    parser.add_argument("--log-detections", action="store_true")
+    parser.add_argument("--log-every-frames", type=int, default=1)
+    parser.add_argument("--log-file", type=Path)
     args = parser.parse_args()
 
     dashboard_config = DashboardConfig(
@@ -281,10 +433,18 @@ def main() -> int:
         camera_device=args.device,
         width=args.width,
         height=args.height,
+        flip_horizontal=args.flip_horizontal,
+        flip_vertical=args.flip_vertical,
+        rotate=args.rotate,
         model=args.model,
         confidence=args.confidence,
+        inference_size=args.inference_size,
         mock_detector=args.mock_detector,
         target_fps=args.target_fps,
+        detect_every_frames=max(1, args.detect_every_frames),
+        log_detections=args.log_detections,
+        log_every_frames=args.log_every_frames,
+        log_file=args.log_file,
     )
 
     worker = DetectionWorker(dashboard_config)
@@ -299,6 +459,12 @@ def main() -> int:
 
     print(f"CV dashboard running at http://{args.host}:{args.port}")
     print(f"camera={args.backend} detector={'mock' if args.mock_detector else args.model}")
+    print(f"camera_transform={_transform_label(args.flip_horizontal, args.flip_vertical, args.rotate)}")
+    print(f"inference_size={args.inference_size} detect_every_frames={max(1, args.detect_every_frames)}")
+    if args.log_detections:
+        print(f"detection logging enabled every {max(1, args.log_every_frames)} frame(s)")
+    if args.log_file:
+        print(f"detection log file: {args.log_file}")
 
     try:
         server.serve_forever()
@@ -329,6 +495,17 @@ def _detection_to_dict(detection: Detection) -> dict[str, Any]:
     data["inference_ms"] = round(detection.inference_ms, 1)
     data["bbox_area"] = round(detection.bbox_area, 1)
     return data
+
+
+def _transform_label(flip_horizontal: bool, flip_vertical: bool, rotate: int) -> str:
+    transforms: list[str] = []
+    if rotate:
+        transforms.append(f"rotate{rotate}")
+    if flip_horizontal:
+        transforms.append("flip_horizontal")
+    if flip_vertical:
+        transforms.append("flip_vertical")
+    return "+".join(transforms) if transforms else "none"
 
 
 def _dashboard_html() -> str:
@@ -474,6 +651,10 @@ def _dashboard_html() -> str:
         <dt>Source</dt><dd id="source">-</dd>
         <dt>FPS</dt><dd id="fps">-</dd>
         <dt>Model</dt><dd id="model">-</dd>
+        <dt>Inference</dt><dd id="inference">-</dd>
+        <dt>Detect Every</dt><dd id="detect-every">-</dd>
+        <dt>Transform</dt><dd id="transform">-</dd>
+        <dt>Timing</dt><dd id="timing">-</dd>
       </dl>
       <h2>Detections</h2>
       <table>
@@ -504,6 +685,11 @@ def _dashboard_html() -> str:
         setText("source", data.source);
         setText("fps", data.fps);
         setText("model", data.model);
+        setText("inference", data.inference_size);
+        setText("detect-every", data.detect_every_frames);
+        setText("transform", data.transform);
+        const timing = data.timing_ms || {};
+        setText("timing", `cap ${timing.capture ?? "-"} / det ${timing.detect ?? "-"} / draw ${timing.draw ?? "-"} / enc ${timing.encode ?? "-"} ms`);
         document.getElementById("error").textContent = data.error || "";
 
         const body = document.getElementById("detections");

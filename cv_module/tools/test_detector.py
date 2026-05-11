@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from cv_module.camera import CameraError, MockCamera, create_camera
+from cv_module.camera import CameraError, create_camera
 from cv_module.config import load_config
 from cv_module.detector import (
     DetectorError,
@@ -22,11 +22,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default=config.yolo_model)
     parser.add_argument("--confidence", type=float, default=config.detect_confidence)
+    parser.add_argument("--inference-size", type=int, default=config.inference_size)
     parser.add_argument("--image", type=Path)
     parser.add_argument("--backend", default="mock", choices=["auto", "mock", "picamera2", "opencv"])
     parser.add_argument("--device", type=int, default=config.camera_device)
     parser.add_argument("--width", type=int, default=config.frame_width)
     parser.add_argument("--height", type=int, default=config.frame_height)
+    parser.add_argument("--flip-horizontal", action="store_true", default=config.flip_horizontal)
+    parser.add_argument("--flip-vertical", action="store_true", default=config.flip_vertical)
+    parser.add_argument("--rotate", type=int, default=config.rotate, choices=[0, 90, 180, 270])
     parser.add_argument("--frames", type=int, default=1)
     parser.add_argument("--mock-detector", action="store_true")
     parser.add_argument("--save-dir", type=Path, default=Path("artifacts/detector"))
@@ -34,7 +38,11 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        detector = MockDetector() if args.mock_detector else YOLODetector(args.model, args.confidence)
+        detector = (
+            MockDetector()
+            if args.mock_detector
+            else YOLODetector(args.model, args.confidence, image_size=args.inference_size)
+        )
 
         if args.image:
             frame_rgb = load_image_rgb(args.image)
@@ -46,10 +54,10 @@ def main() -> int:
             device=args.device,
             width=args.width,
             height=args.height,
+            flip_horizontal=args.flip_horizontal,
+            flip_vertical=args.flip_vertical,
+            rotate=args.rotate,
         )
-        if args.backend == "mock" and not isinstance(camera, MockCamera):
-            raise CameraError("Expected mock camera backend")
-
         try:
             camera.start()
             for _ in range(args.frames):
