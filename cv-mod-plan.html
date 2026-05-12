@@ -1,0 +1,3124 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Interactive CV Autonomy Development Plan</title>
+  <style>
+    :root {
+      --bg: #08111f;
+      --bg2: #0c1729;
+      --panel: rgba(255,255,255,0.06);
+      --panel2: rgba(255,255,255,0.09);
+      --panel3: rgba(255,255,255,0.12);
+      --text: #eef4ff;
+      --muted: #9fb0c8;
+      --subtle: #6d7f9b;
+      --border: rgba(255,255,255,0.14);
+      --border2: rgba(255,255,255,0.22);
+      --accent: #6ee7ff;
+      --accent2: #a78bfa;
+      --good: #7ee787;
+      --warn: #ffd166;
+      --bad: #ff7b8a;
+      --blue: #60a5fa;
+      --green: #34d399;
+      --purple: #c084fc;
+      --orange: #f59e0b;
+      --pink: #fb7185;
+      --shadow: 0 20px 60px rgba(0,0,0,0.38);
+      --radius: 18px;
+      --radius2: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f6f8fb;
+      --bg2: #ffffff;
+      --panel: rgba(14,28,51,0.055);
+      --panel2: rgba(14,28,51,0.08);
+      --panel3: rgba(14,28,51,0.12);
+      --text: #111827;
+      --muted: #45556e;
+      --subtle: #69758a;
+      --border: rgba(14,28,51,0.14);
+      --border2: rgba(14,28,51,0.25);
+      --shadow: 0 18px 60px rgba(20,34,60,0.12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at top left, rgba(110,231,255,0.18), transparent 26rem),
+        radial-gradient(circle at 80% 4rem, rgba(167,139,250,0.18), transparent 30rem),
+        linear-gradient(180deg, var(--bg), var(--bg2));
+    }
+
+    a { color: var(--accent); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    ::selection { background: rgba(110,231,255,0.25); }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+      padding: 22px 18px;
+      border-right: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(8,17,31,0.92), rgba(8,17,31,0.72));
+      backdrop-filter: blur(16px);
+      z-index: 20;
+    }
+    html[data-theme="light"] .sidebar {
+      background: rgba(255,255,255,0.82);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+    .brand-kicker {
+      color: var(--accent);
+      font-size: 0.82rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+    h1 {
+      font-size: clamp(1.85rem, 3vw, 3.4rem);
+      line-height: 1.03;
+      margin: 0;
+      letter-spacing: -0.045em;
+    }
+    .sidebar h1 {
+      font-size: 1.55rem;
+      letter-spacing: -0.04em;
+    }
+    .subtitle {
+      color: var(--muted);
+      line-height: 1.55;
+      margin: 0;
+    }
+
+    .top-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin: 16px 0 18px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 12px;
+      transition: transform .16s ease, background .16s ease, border-color .16s ease;
+      box-shadow: none;
+    }
+    .btn:hover { transform: translateY(-1px); background: var(--panel2); border-color: var(--border2); }
+    .btn.primary {
+      background: linear-gradient(135deg, rgba(110,231,255,0.20), rgba(167,139,250,0.18));
+      border-color: rgba(110,231,255,0.34);
+    }
+    .btn.small { padding: 7px 10px; font-size: 0.84rem; }
+    .btn.active, .nav-phase.active {
+      background: linear-gradient(135deg, rgba(110,231,255,0.22), rgba(167,139,250,0.20));
+      border-color: rgba(110,231,255,0.55);
+      box-shadow: 0 0 0 3px rgba(110,231,255,0.08);
+    }
+
+    .control-block {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: var(--radius2);
+      padding: 11px;
+      margin: 12px 0;
+    }
+    .control-block label {
+      display: block;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 7px;
+    }
+    input[type="search"], input[type="text"], select {
+      width: 100%;
+      color: var(--text);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 11px;
+      outline: none;
+    }
+    html[data-theme="light"] input[type="search"],
+    html[data-theme="light"] input[type="text"],
+    html[data-theme="light"] select {
+      background: rgba(255,255,255,0.76);
+    }
+    input:focus, select:focus {
+      border-color: rgba(110,231,255,0.62);
+      box-shadow: 0 0 0 3px rgba(110,231,255,0.12);
+    }
+
+    .nav-section-title {
+      margin: 18px 0 8px;
+      color: var(--subtle);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-weight: 900;
+    }
+    .nav-phase-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .nav-phase {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--panel);
+      color: var(--text);
+      padding: 10px;
+      text-align: left;
+      transition: all .16s ease;
+    }
+    .nav-phase:hover { background: var(--panel2); transform: translateX(2px); }
+    .phase-num {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-weight: 900;
+      background: rgba(110,231,255,0.12);
+      border: 1px solid rgba(110,231,255,0.22);
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-phase-title {
+      line-height: 1.15;
+      font-weight: 780;
+      font-size: 0.92rem;
+    }
+    .nav-phase-meta {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-weight: 650;
+      font-size: 0.74rem;
+    }
+
+    .milestone-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.06);
+    }
+    .m-A, .vision { --mcolor: var(--blue); }
+    .m-B, .comms { --mcolor: var(--green); }
+    .m-C, .control { --mcolor: var(--orange); }
+    .m-D, .verify { --mcolor: var(--purple); }
+    .milestone-dot, .pill.m-A, .pill.m-B, .pill.m-C, .pill.m-D {
+      background: color-mix(in srgb, var(--mcolor), transparent 82%);
+      border-color: color-mix(in srgb, var(--mcolor), transparent 54%);
+      color: color-mix(in srgb, var(--mcolor), white 24%);
+    }
+    .milestone-dot { background: var(--mcolor); border: none; }
+
+    main {
+      min-width: 0;
+      padding: 28px clamp(16px, 3vw, 42px) 72px;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(280px, .55fr);
+      gap: 18px;
+      align-items: stretch;
+      margin-bottom: 20px;
+    }
+    .hero-card, .panel, .phase-card, .metric-card, .callout, .glass-card {
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--panel2), var(--panel));
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .hero-card {
+      padding: clamp(20px, 3vw, 34px);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 440px;
+      height: 440px;
+      right: -160px;
+      top: -220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(110,231,255,0.18), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .hero-side {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .rule-box {
+      border: 1px solid rgba(255, 209, 102, 0.38);
+      background: linear-gradient(135deg, rgba(255, 209, 102, 0.14), rgba(255, 123, 138, 0.08));
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .rule-box .label {
+      color: var(--warn);
+      font-size: .8rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-weight: 900;
+      margin-bottom: 7px;
+    }
+    .rule-box strong {
+      display: block;
+      font-size: 1.05rem;
+      line-height: 1.45;
+    }
+
+    .quick-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .metric-card {
+      padding: 14px;
+      box-shadow: none;
+    }
+    .metric {
+      font-size: 1.75rem;
+      font-weight: 920;
+      letter-spacing: -0.04em;
+    }
+    .metric-label {
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 780;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    section {
+      margin: 28px 0;
+      scroll-margin-top: 16px;
+    }
+    .section-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: end;
+      margin-bottom: 13px;
+    }
+    h2 {
+      margin: 0;
+      font-size: clamp(1.35rem, 2.4vw, 2.2rem);
+      line-height: 1.05;
+      letter-spacing: -0.035em;
+    }
+    h3 {
+      margin: 0 0 10px;
+      letter-spacing: -0.02em;
+    }
+    .section-heading p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 76ch;
+    }
+
+    .panel {
+      padding: 18px;
+      overflow: hidden;
+    }
+    .panel.tight { padding: 12px; }
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+    .grid.two { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .grid.four { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    .span-2 { grid-column: span 2; }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill.good { color: var(--good); border-color: rgba(126,231,135,0.28); background: rgba(126,231,135,0.08); }
+    .pill.warn { color: var(--warn); border-color: rgba(255,209,102,0.32); background: rgba(255,209,102,0.08); }
+    .pill.bad { color: var(--bad); border-color: rgba(255,123,138,0.32); background: rgba(255,123,138,0.08); }
+    .pill.info { color: var(--accent); border-color: rgba(110,231,255,0.32); background: rgba(110,231,255,0.08); }
+
+    .diagram-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 34px 34px;
+    }
+    svg text { fill: var(--text); font-family: var(--sans); }
+    .svg-muted { fill: var(--muted); }
+    .svg-small { font-size: 12px; font-weight: 740; }
+    .svg-title { font-size: 15px; font-weight: 900; }
+    .svg-label { font-size: 12px; fill: var(--muted); font-weight: 760; }
+    .svg-node {
+      filter: drop-shadow(0 14px 18px rgba(0,0,0,0.20));
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .svg-node rect {
+      stroke: var(--border2);
+      stroke-width: 1.2;
+      rx: 15;
+    }
+    .svg-node.selected rect {
+      stroke: var(--accent);
+      stroke-width: 2.4;
+    }
+    .svg-node.dim { opacity: 0.38; }
+    .svg-node.clickable { cursor: pointer; }
+    .svg-arrow { stroke: rgba(180,200,230,.58); stroke-width: 2.2; fill: none; marker-end: url(#arrow); }
+    .svg-arrow-soft { stroke: rgba(180,200,230,.30); stroke-width: 2; fill: none; marker-end: url(#arrowSoft); }
+    .svg-band { fill: rgba(255, 209, 102, 0.10); stroke: rgba(255,209,102,0.24); stroke-width: 1.2; rx: 16; }
+    .svg-safe { fill: var(--warn); font-weight: 900; }
+
+    .phase-detail {
+      display: grid;
+      grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .detail-title {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .detail-title h3 {
+      font-size: clamp(1.2rem, 2.1vw, 1.9rem);
+      margin: 0;
+    }
+    .phase-index-large {
+      min-width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: rgba(110,231,255,0.13);
+      color: var(--accent);
+      border: 1px solid rgba(110,231,255,0.30);
+      font-size: 1.45rem;
+      font-weight: 950;
+    }
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .mini {
+      padding: 11px;
+      border-radius: 13px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      min-height: 75px;
+    }
+    .mini b {
+      display: block;
+      color: var(--muted);
+      font-size: .74rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 5px;
+    }
+    .mini span { line-height: 1.38; }
+    ul.clean, ol.clean {
+      margin: 0;
+      padding-left: 1.05rem;
+      color: var(--text);
+      line-height: 1.55;
+    }
+    ul.clean li, ol.clean li { margin: 5px 0; }
+    .list-card {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel);
+    }
+    .list-card h4 {
+      margin: 0 0 9px;
+      font-size: .93rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .phase-card-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .phase-card {
+      padding: 15px;
+      box-shadow: none;
+      transition: transform .16s ease, border-color .16s ease, background .16s ease, opacity .16s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .phase-card:hover { transform: translateY(-2px); border-color: var(--border2); }
+    .phase-card.selected { border-color: rgba(110,231,255,0.58); box-shadow: 0 0 0 3px rgba(110,231,255,0.09); }
+    .phase-card.hidden { display: none; }
+    .phase-card .phase-num { margin-bottom: 11px; }
+    .phase-card h3 { font-size: 1rem; margin-bottom: 8px; }
+    .phase-card p { margin: 0; color: var(--muted); line-height: 1.45; font-size: .92rem; }
+    .progress-shell {
+      height: 7px;
+      background: var(--panel3);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: inherit;
+      transition: width .25s ease;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .92rem;
+      min-width: 760px;
+    }
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      color: var(--muted);
+      font-size: .76rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      background: rgba(255,255,255,0.05);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.035); }
+    .mono {
+      font-family: var(--mono);
+      font-size: .86em;
+    }
+    pre {
+      margin: 0;
+      padding: 14px;
+      overflow: auto;
+      background: rgba(0,0,0,0.26);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: #d8e8ff;
+      line-height: 1.45;
+      font-family: var(--mono);
+      font-size: .86rem;
+    }
+    html[data-theme="light"] pre { background: rgba(14,28,51,0.06); color: #111827; }
+
+    .chart-card {
+      min-height: 330px;
+    }
+    canvas {
+      width: 100%;
+      height: 260px;
+      display: block;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: .83rem;
+      margin-top: 8px;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 750;
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      background: var(--accent);
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: minmax(270px, .8fr) minmax(0, 1.2fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .slider-row {
+      display: grid;
+      gap: 7px;
+      margin: 11px 0 14px;
+    }
+    .slider-row label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: .85rem;
+      font-weight: 800;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    .switch-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 760;
+    }
+    .switch-row:last-child { border-bottom: none; }
+    .switch-row input { transform: scale(1.1); accent-color: var(--accent); }
+
+    .sim-output {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .output-tile {
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+    }
+    .output-tile b {
+      display: block;
+      font-size: .74rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      margin-bottom: 5px;
+    }
+    .output-tile span {
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+
+    .camera-stage {
+      position: relative;
+      min-height: 280px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(255,255,255,0.06) 1px, transparent 1px),
+        radial-gradient(circle at 50% 50%, rgba(110,231,255,0.08), transparent 15rem),
+        rgba(0,0,0,0.18);
+      background-size: 40px 40px, 40px 40px, auto, auto;
+    }
+    .camera-crosshair {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .camera-crosshair::before,
+    .camera-crosshair::after {
+      content:"";
+      position:absolute;
+      background: rgba(110,231,255,0.45);
+    }
+    .camera-crosshair::before { left:50%; top:0; width:1px; height:100%; }
+    .camera-crosshair::after { top:50%; left:0; height:1px; width:100%; }
+    .bbox {
+      position: absolute;
+      width: 95px;
+      height: 70px;
+      border: 2px solid var(--good);
+      border-radius: 9px;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.03), 0 0 20px rgba(126,231,135,0.16);
+      transform: translate(-50%, -50%);
+      transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease, opacity .2s ease;
+    }
+    .bbox::before {
+      content: "";
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 99px;
+      background: var(--good);
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 0 5px rgba(126,231,135,0.12);
+    }
+    .bbox-label {
+      position: absolute;
+      top: -28px;
+      left: -2px;
+      padding: 4px 7px;
+      border-radius: 8px;
+      background: rgba(0,0,0,0.55);
+      color: #fff;
+      font-size: .75rem;
+      font-family: var(--mono);
+      white-space: nowrap;
+    }
+    .camera-note {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: .8rem;
+      font-family: var(--mono);
+    }
+
+    .reason-list {
+      margin-top: 10px;
+      display: grid;
+      gap: 7px;
+    }
+    .reason {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 8px 10px;
+      color: var(--muted);
+      line-height: 1.35;
+      font-size: .9rem;
+    }
+    .reason.ok { color: var(--good); border-color: rgba(126,231,135,.25); }
+    .reason.warn { color: var(--warn); border-color: rgba(255,209,102,.25); }
+    .reason.bad { color: var(--bad); border-color: rgba(255,123,138,.25); }
+
+    .message-inspector {
+      display: grid;
+      grid-template-columns: minmax(260px, .75fr) minmax(0, 1.25fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .message-buttons {
+      display: grid;
+      gap: 8px;
+    }
+    .message-button {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 12px;
+      transition: background .15s ease, border-color .15s ease;
+    }
+    .message-button:hover, .message-button.active {
+      background: var(--panel2);
+      border-color: rgba(110,231,255,0.45);
+    }
+    .message-button small {
+      display: block;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .checklist {
+      display: grid;
+      gap: 7px;
+    }
+    .check-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 9px;
+      align-items: start;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+      color: var(--muted);
+      line-height: 1.36;
+    }
+    .check-item input { margin-top: 3px; accent-color: var(--accent); }
+    .check-item.done { color: var(--text); background: rgba(126,231,135,0.06); border-color: rgba(126,231,135,0.24); }
+
+    details {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel);
+      overflow: hidden;
+    }
+    details + details { margin-top: 10px; }
+    summary {
+      padding: 13px 14px;
+      cursor: pointer;
+      font-weight: 900;
+      color: var(--text);
+      list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "＋";
+      float: right;
+      color: var(--accent);
+    }
+    details[open] summary::after { content: "−"; }
+    .details-body {
+      padding: 0 14px 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .footer {
+      margin-top: 42px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+      font-size: .9rem;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 50;
+      padding: 11px 14px;
+      border: 1px solid var(--border2);
+      border-radius: 999px;
+      background: rgba(8,17,31,.88);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 1100px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: relative;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-phase-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0,1fr));
+      }
+      .hero, .phase-detail, .grid.two, .grid.three, .grid.four,
+      .sim-grid, .message-inspector {
+        grid-template-columns: 1fr;
+      }
+      .span-2 { grid-column: auto; }
+      .phase-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 680px) {
+      main { padding: 18px 12px 50px; }
+      .sidebar { padding: 16px 12px; }
+      .nav-phase-list, .quick-stats, .phase-card-grid, .detail-grid, .sim-output {
+        grid-template-columns: 1fr;
+      }
+      .hero-actions, .top-actions { grid-template-columns: 1fr; }
+      .section-heading { align-items: start; flex-direction: column; }
+      h1 { font-size: 2rem; }
+    }
+
+    @media print {
+      .sidebar, .top-actions, .hero-actions, .control-block, .btn, .toast { display: none !important; }
+      .app-shell { display: block; }
+      body { background: white; color: #111827; }
+      .panel, .hero-card, .phase-card, .metric-card, .callout, .glass-card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      .diagram-wrap { overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Plan navigation">
+      <div class="brand">
+        <div class="brand-kicker">Interactive Dashboard</div>
+        <h1>CV Autonomy Plan</h1>
+        <p class="subtitle">A phase-by-phase visual buildout for perception, UART, safety gates, controlled lock, and verification.</p>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn primary" id="themeToggle" type="button">Toggle theme</button>
+        <button class="btn" id="printBtn" type="button">Print</button>
+      </div>
+
+      <div class="control-block">
+        <label for="globalSearch">Search plan</label>
+        <input id="globalSearch" type="search" placeholder="e.g. UART, TOF, yaw, VERIFY" autocomplete="off" />
+      </div>
+
+      <div class="control-block">
+        <label for="milestoneFilter">Milestone filter</label>
+        <select id="milestoneFilter">
+          <option value="All">All milestones</option>
+          <option value="A">A — Vision Only</option>
+          <option value="B">B — Communication Only</option>
+          <option value="C">C — Controlled Lock</option>
+          <option value="D">D — Verification Loop</option>
+        </select>
+      </div>
+
+      <div class="nav-section-title">Phases</div>
+      <div class="nav-phase-list" id="phaseNav"></div>
+
+      <div class="nav-section-title">Sections</div>
+      <div class="nav-phase-list">
+        <a class="nav-phase" href="#overview"><span class="phase-num">↳</span><span><span class="nav-phase-title">Overview diagrams</span><span class="nav-phase-meta">flow, state, architecture</span></span><span></span></a>
+        <a class="nav-phase" href="#simulator"><span class="phase-num">⚙</span><span><span class="nav-phase-title">Control simulator</span><span class="nav-phase-meta">confidence, yaw, approach</span></span><span></span></a>
+        <a class="nav-phase" href="#safety"><span class="phase-num">⚠</span><span><span class="nav-phase-title">Safety gates</span><span class="nav-phase-meta">starts Phase 4+</span></span><span></span></a>
+        <a class="nav-phase" href="#testing"><span class="phase-num">✓</span><span><span class="nav-phase-title">Testing matrix</span><span class="nav-phase-meta">expected results</span></span><span></span></a>
+      </div>
+    </aside>
+
+    <main>
+      <section class="hero" id="top">
+        <div class="hero-card">
+          <div class="brand-kicker">Incremental CV autonomy development</div>
+          <h1>Build autonomy in small vertical slices.</h1>
+          <p class="subtitle" style="max-width:78ch;margin-top:14px;">
+            This interactive version turns the plan into a dashboard: clickable phases, diagrams, charts,
+            safety-gate coverage, message examples, test tables, and a mini setpoint simulator.
+          </p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#overview">Start with the phase flow</a>
+            <a class="btn" href="#phase-detail">Open selected phase</a>
+            <a class="btn" href="#first-sprint">Jump to first sprint</a>
+          </div>
+        </div>
+        <div class="hero-side panel">
+          <div class="rule-box">
+            <div class="label">Main rule</div>
+            <strong id="mainRule"></strong>
+          </div>
+          <div class="quick-stats" id="quickStats"></div>
+        </div>
+      </section>
+
+      <section id="overview">
+        <div class="section-heading">
+          <div>
+            <h2>1. Phase flow and control authority</h2>
+            <p>Click any phase node to inspect its goal, gates, validation steps, and success criteria. The yellow safety layer begins at Phase 4 and stays active through the rest of the loop.</p>
+          </div>
+          <div class="pill-row">
+            <span class="pill m-A">A Vision</span>
+            <span class="pill m-B">B Communication</span>
+            <span class="pill m-C">C Controlled Lock</span>
+            <span class="pill m-D">D Verify</span>
+          </div>
+        </div>
+        <div class="diagram-wrap panel tight">
+          <svg id="phaseFlowSvg" role="img" aria-label="Clickable phase flow diagram"></svg>
+        </div>
+      </section>
+
+      <section id="phase-detail">
+        <div class="section-heading">
+          <div>
+            <h2>2. Selected phase deep dive</h2>
+            <p>Use this as the build/review page for each vertical slice. Success criteria checkboxes are saved locally in your browser.</p>
+          </div>
+          <div class="pill-row">
+            <button class="btn small" id="prevPhase" type="button">← Previous</button>
+            <button class="btn small" id="nextPhase" type="button">Next →</button>
+          </div>
+        </div>
+        <div class="panel" id="phaseDetailPanel"></div>
+      </section>
+
+      <section id="milestones">
+        <div class="section-heading">
+          <div>
+            <h2>3. Milestone map</h2>
+            <p>The plan intentionally separates vision, communication, motion, and verification so each layer proves one thing before adding risk.</p>
+          </div>
+        </div>
+        <div class="grid four" id="milestoneCards"></div>
+      </section>
+
+      <section id="charts">
+        <div class="section-heading">
+          <div>
+            <h2>4. Progression charts</h2>
+            <p>The chart makes the safety philosophy visible: communication and failsafes arrive before motion authority, and forward motion appears only after dry-run and yaw-only tests.</p>
+          </div>
+          <button class="btn small" id="redrawCharts" type="button">Redraw charts</button>
+        </div>
+        <div class="grid two">
+          <div class="panel chart-card">
+            <h3>Capability / risk by phase</h3>
+            <canvas id="progressionChart" height="260"></canvas>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:#6ee7ff"></span>Autonomy capability</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#34d399"></span>Communication maturity</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#ffd166"></span>Operational risk</span>
+            </div>
+          </div>
+          <div class="panel chart-card">
+            <h3>Milestone phase coverage</h3>
+            <canvas id="milestoneChart" height="260"></canvas>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:#60a5fa"></span>A</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#34d399"></span>B</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>C</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#c084fc"></span>D</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="diagrams">
+        <div class="section-heading">
+          <div>
+            <h2>5. Architecture, state, and handshake diagrams</h2>
+            <p>These diagrams show how information moves from camera frames to detector outputs, target state, UART messages, FC authority, and final verify/reset behavior.</p>
+          </div>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h3>CV module architecture</h3>
+            <div class="diagram-wrap">
+              <svg id="architectureSvg" role="img" aria-label="CV module architecture diagram"></svg>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>CV/FC state machine</h3>
+            <div class="diagram-wrap">
+              <svg id="stateSvg" role="img" aria-label="CV and FC state machine diagram"></svg>
+            </div>
+          </div>
+          <div class="panel span-2">
+            <h3>UART handshake / authority sequence</h3>
+            <div class="diagram-wrap">
+              <svg id="sequenceSvg" role="img" aria-label="UART handshake sequence diagram"></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="phase-cards">
+        <div class="section-heading">
+          <div>
+            <h2>6. All phases as cards</h2>
+            <p>Search and milestone filters apply here. Cards include local completion progress based on checked success criteria.</p>
+          </div>
+          <button class="btn small" id="clearChecks" type="button">Clear saved checks</button>
+        </div>
+        <div class="phase-card-grid" id="phaseCards"></div>
+      </section>
+
+      <section id="simulator">
+        <div class="section-heading">
+          <div>
+            <h2>7. Confidence and setpoint simulator</h2>
+            <p>Use the controls to see how detection confidence, x_error, centered state, and TOF distance affect lock readiness, yaw rate, and forward velocity.</p>
+          </div>
+          <div class="pill-row">
+            <button class="btn small scenario" data-scenario="spike" type="button">Brief spike</button>
+            <button class="btn small scenario active" data-scenario="stable" type="button">Stable target</button>
+            <button class="btn small scenario" data-scenario="lost" type="button">Target lost</button>
+          </div>
+        </div>
+        <div class="panel sim-grid">
+          <div>
+            <h3>Inputs</h3>
+            <div class="slider-row">
+              <label for="simX">x_error <span id="simXVal"></span></label>
+              <input id="simX" type="range" min="-1" max="1" value="-0.18" step="0.01" />
+            </div>
+            <div class="slider-row">
+              <label for="simConf">current confidence <span id="simConfVal"></span></label>
+              <input id="simConf" type="range" min="0" max="1" value="0.82" step="0.01" />
+            </div>
+            <div class="slider-row">
+              <label for="simAvg">average confidence <span id="simAvgVal"></span></label>
+              <input id="simAvg" type="range" min="0" max="1" value="0.76" step="0.01" />
+            </div>
+            <div class="slider-row">
+              <label for="simFrames">detected frames <span id="simFramesVal"></span></label>
+              <input id="simFrames" type="range" min="0" max="18" value="10" step="1" />
+            </div>
+            <div class="slider-row">
+              <label for="simTof">TOF distance, meters <span id="simTofVal"></span></label>
+              <input id="simTof" type="range" min="0.2" max="5" value="1.2" step="0.05" />
+            </div>
+            <div class="switch-row"><span>Target visible</span><input id="simTargetVisible" type="checkbox" checked /></div>
+            <div class="switch-row"><span>Target marked stable</span><input id="simStable" type="checkbox" checked /></div>
+            <div class="switch-row"><span>FC autonomy allowed</span><input id="simAutonomyAllowed" type="checkbox" checked /></div>
+            <div class="switch-row"><span>Manual override active</span><input id="simManualOverride" type="checkbox" /></div>
+          </div>
+          <div>
+            <h3>Outputs</h3>
+            <div class="sim-output" id="simOutput"></div>
+            <div class="camera-stage" id="cameraStage" aria-label="Camera target visualization">
+              <div class="camera-crosshair"></div>
+              <div class="bbox" id="simBox"><span class="bbox-label" id="simBoxLabel">target</span></div>
+              <div class="camera-note">
+                <span>image center</span>
+                <span id="cameraReadout"></span>
+              </div>
+            </div>
+            <div class="reason-list" id="simReasons"></div>
+          </div>
+        </div>
+        <div class="grid two" style="margin-top:16px;">
+          <div class="panel chart-card">
+            <h3>Confidence filter scenario</h3>
+            <canvas id="confidenceChart" height="260"></canvas>
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-swatch" style="background:#6ee7ff"></span>confidence</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#a78bfa"></span>rolling average</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#ffd166"></span>lock threshold</span>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Thresholds used in the plan</h3>
+            <div class="table-wrap" style="border-radius:14px;">
+              <table id="thresholdTable"></table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="messages">
+        <div class="section-heading">
+          <div>
+            <h2>8. UART message inspector</h2>
+            <p>Select a message to see its direction, phase, purpose, JSON-line structure, and expected FC/CV behavior.</p>
+          </div>
+        </div>
+        <div class="panel message-inspector">
+          <div class="message-buttons" id="messageButtons"></div>
+          <div id="messageDetail"></div>
+        </div>
+      </section>
+
+      <section id="safety">
+        <div class="section-heading">
+          <div>
+            <h2>9. Safety gates and failsafe coverage</h2>
+            <p>Safety starts before motion. The table shows when each gate becomes mandatory, who owns it, and what failure it prevents.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table id="safetyTable"></table>
+          </div>
+        </div>
+      </section>
+
+      <section id="testing">
+        <div class="section-heading">
+          <div>
+            <h2>10. Testing matrix</h2>
+            <p>The testing matrix maps failures and expected outcomes back to the phase that should prove them.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table id="testTable"></table>
+          </div>
+        </div>
+      </section>
+
+      <section id="phase-table">
+        <div class="section-heading">
+          <div>
+            <h2>11. Compact phase table</h2>
+            <p>A dense table for reviews, standups, or implementation planning.</p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="table-wrap">
+            <table id="phaseTable"></table>
+          </div>
+        </div>
+      </section>
+
+      <section id="first-sprint">
+        <div class="section-heading">
+          <div>
+            <h2>12. Practical first sprint</h2>
+            <p>The first sprint intentionally avoids FC integration. It should prove vision input, detection, target selection, x_error, SEARCH logging, and bbox/confidence logging.</p>
+          </div>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Sprint checklist</h3>
+            <div class="checklist" id="firstSprintChecklist"></div>
+          </div>
+          <div class="panel">
+            <h3>Expected first success output</h3>
+            <pre>state=SEARCH class=bottle conf=0.82 x_error=-0.14 bbox_area=0.18 lock_ready=false
+state=SEARCH class=bottle conf=0.84 x_error=-0.09 bbox_area=0.19 lock_ready=true</pre>
+            <div class="rule-box" style="margin-top:14px;">
+              <div class="label">Important</div>
+              <strong>Do not touch FC integration until this sprint is boring and reliable.</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="reference">
+        <div class="section-heading">
+          <div>
+            <h2>13. Implementation reference</h2>
+            <p>Use these expanded notes as a quick reference during build and review sessions.</p>
+          </div>
+        </div>
+        <div class="grid two">
+          <div class="panel">
+            <h3>Movement authority ladder</h3>
+            <details open>
+              <summary>None: Phases 0–5</summary>
+              <div class="details-body">The program can detect, calculate, filter, report, and negotiate authority, but the drone must not move from CV commands.</div>
+            </details>
+            <details open>
+              <summary>Dry-run only: Phase 6</summary>
+              <div class="details-body">CV_SETPOINT messages are generated so signs and magnitudes can be reviewed, but FC ignores them because dry_run=true.</div>
+            </details>
+            <details open>
+              <summary>Yaw only: Phase 7</summary>
+              <div class="details-body">The first closed-loop behavior is rotation only. vx_body remains zero and yaw_rate is clamped by FC.</div>
+            </details>
+            <details open>
+              <summary>Gated forward: Phase 8</summary>
+              <div class="details-body">Forward velocity appears only when the target is centered, confidence is high, stable target logic is satisfied, and FC safety overrides are clear.</div>
+            </details>
+            <details open>
+              <summary>Verify pattern: Phase 9+</summary>
+              <div class="details-body">FC controls the verify motion pattern while CV records confidence, stability, detection rate, centered rate, class consistency, and lost frames.</div>
+            </details>
+          </div>
+          <div class="panel">
+            <h3>What to log from the beginning</h3>
+            <div class="list-card">
+              <ul class="clean">
+                <li>Frame metadata: timestamp, frame_id, inference time.</li>
+                <li>Detection metadata: class, confidence, bbox.</li>
+                <li>Target math: selected target, x_error, y_error, bbox_area_norm.</li>
+                <li>State data: cv_state, detected frames, lost frames, lock_ready, transition reason.</li>
+                <li>UART data: type, sequence number, parse status, heartbeat age, ACK/response.</li>
+                <li>Setpoint data: requested value, clamped value, dry_run, stale/override flags.</li>
+                <li>Verify metrics: avg/min confidence, detection_rate, centered_rate, class_consistency, lost_frame_count.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">
+        Generated from <span class="mono">CV_AUTONOMY_PLAN.md</span>. Save this file locally and open it in any modern browser.
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DATA = {
+  "sourceFile": "CV_AUTONOMY_PLAN.md",
+  "mainRule": "Do not let the drone move from CV commands until detection, state transitions, UART, and failsafes are already proven.",
+  "phases": [
+    {
+      "id": 0,
+      "title": "Project Skeleton",
+      "milestone": "A — Vision Only",
+      "goal": "Create the program structure before writing real autonomy.",
+      "stage": "Scaffold",
+      "authority": "None",
+      "motion": "No motion",
+      "risk": 1,
+      "autonomy": 0,
+      "communication": 0,
+      "validation": [
+        "Run python main.py",
+        "Print: CV module started",
+        "Print: State: SEARCH",
+        "Print: No camera/detector initialized yet"
+      ],
+      "success": [
+        "Program runs without hardware.",
+        "Config loads.",
+        "Logging works.",
+        "State enum exists.",
+        "No flight controller needed yet."
+      ],
+      "adds": [
+        "cv_module/ project layout",
+        "main.py, config.py, logger.py",
+        "camera/detector/selector/filter/setpoint/UART modules as placeholders",
+        "tools/test_camera.py, test_detector.py, test_uart.py, replay_log.py"
+      ],
+      "forbidden": [
+        "No real autonomy logic.",
+        "No hardware dependency.",
+        "No flight controller dependency.",
+        "No movement or setpoints."
+      ],
+      "deliverable": "A boring, reliable program skeleton that starts cleanly and logs the SEARCH state.",
+      "gate": "Do not proceed until running without hardware is routine.",
+      "messages": [],
+      "logs": [
+        "startup state",
+        "config loaded",
+        "logger ready"
+      ]
+    },
+    {
+      "id": 1,
+      "title": "Camera + YOLO Sanity Test",
+      "milestone": "A — Vision Only",
+      "goal": "Prove the Pi can capture frames and run yolo11n.pt.",
+      "stage": "Perception",
+      "authority": "None",
+      "motion": "No motion",
+      "risk": 1,
+      "autonomy": 1,
+      "communication": 0,
+      "validation": [
+        "Use Picamera2 or OpenCV.",
+        "Run Ultralytics YOLO11n.",
+        "Show a camera window or save frames with bounding boxes.",
+        "Test classes: bottle, chair, backpack, sports ball, book, cup."
+      ],
+      "success": [
+        "Camera opens consistently.",
+        "YOLO runs without crashing.",
+        "Bounding boxes appear.",
+        "Confidence values are visible.",
+        "FPS is acceptable.",
+        "Frame latency feels stable."
+      ],
+      "adds": [
+        "Camera capture loop",
+        "YOLO model load and inference",
+        "Bounding-box drawing",
+        "Per-frame detection logging"
+      ],
+      "forbidden": [
+        "No UART.",
+        "No autonomy.",
+        "No setpoints.",
+        "Do not care about drone behavior yet."
+      ],
+      "deliverable": "A vision-only demo showing detections and confidence values.",
+      "gate": "Only prove detection works.",
+      "messages": [],
+      "logs": [
+        "timestamp",
+        "frame_id",
+        "detected class",
+        "confidence",
+        "bbox",
+        "inference time"
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Target Selection + Image Error",
+      "milestone": "A — Vision Only",
+      "goal": "Convert YOLO detections into one selected target with normalized image errors.",
+      "stage": "Targeting math",
+      "authority": "None",
+      "motion": "No motion",
+      "risk": 2,
+      "autonomy": 2,
+      "communication": 0,
+      "validation": [
+        "Display bounding box.",
+        "Display target center dot.",
+        "Display image center line.",
+        "Display x_error, confidence, selected class."
+      ],
+      "success": [
+        "Object on left gives negative x_error.",
+        "Object on right gives positive x_error.",
+        "Centered object gives x_error near 0.",
+        "bbox_area increases as object gets closer.",
+        "Only one target is selected."
+      ],
+      "adds": [
+        "selected_target output",
+        "x_error and y_error calculation",
+        "bbox_area_norm calculation",
+        "highest-confidence target selection above threshold"
+      ],
+      "forbidden": [
+        "No UART.",
+        "No state negotiation.",
+        "No setpoints.",
+        "No drone motion."
+      ],
+      "deliverable": "A reliable conversion from detections to target error terms needed for control.",
+      "gate": "The math must be visually validated before adding state logic.",
+      "messages": [],
+      "logs": [
+        "selected target",
+        "x_error",
+        "y_error",
+        "bbox_area_norm",
+        "confidence",
+        "class_id"
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Confidence Filter + SEARCH State",
+      "milestone": "A — Vision Only",
+      "goal": "Stop reacting to single-frame detections by adding SEARCH-state stability logic.",
+      "stage": "State filtering",
+      "authority": "None",
+      "motion": "No motion",
+      "risk": 2,
+      "autonomy": 2,
+      "communication": 0,
+      "validation": [
+        "Print CV_STATE=SEARCH.",
+        "Print confidence and avg_confidence.",
+        "Print detected_frames count.",
+        "Confirm lock_ready changes from false to true only after stability."
+      ],
+      "success": [
+        "One random detection does not trigger lock_ready.",
+        "Stable object triggers lock_ready.",
+        "Moving object out of view resets detection counter.",
+        "Confidence average behaves smoothly."
+      ],
+      "adds": [
+        "SEARCH state",
+        "confidence history",
+        "consecutive detected frames",
+        "consecutive lost frames",
+        "lock candidate flag"
+      ],
+      "forbidden": [
+        "No UART yet.",
+        "No FC authority.",
+        "No movement commands.",
+        "No lock transition without a flight-controller handshake."
+      ],
+      "deliverable": "CV can decide when a target is stable enough to request lock.",
+      "gate": "CV logic must be non-twitchy.",
+      "messages": [],
+      "logs": [
+        "CV_STATE",
+        "confidence",
+        "avg_confidence",
+        "detected_frames",
+        "lock_ready"
+      ]
+    },
+    {
+      "id": 4,
+      "title": "UART TARGET_REPORT Only",
+      "milestone": "B — Communication Only",
+      "goal": "Prove Pi-to-RP2350 communication without control authority.",
+      "stage": "Telemetry link",
+      "authority": "FC logs only",
+      "motion": "No motion",
+      "risk": 3,
+      "autonomy": 2,
+      "communication": 1,
+      "validation": [
+        "Messages arrive at expected rate.",
+        "Sequence numbers increase.",
+        "No malformed messages.",
+        "No UART buffer overflow.",
+        "FC can detect missing heartbeat."
+      ],
+      "success": [
+        "RP2350 receives CV_HEARTBEAT.",
+        "RP2350 receives TARGET_REPORT.",
+        "RP2350 rejects malformed packets.",
+        "RP2350 detects timeout if Pi program stops."
+      ],
+      "adds": [
+        "uart_link.py basic transmission",
+        "messages.py definitions",
+        "CV_HEARTBEAT",
+        "TARGET_REPORT",
+        "FC-side parser/logging",
+        "Safety/failsafe layer starts here"
+      ],
+      "forbidden": [
+        "No state transitions yet.",
+        "No motion.",
+        "FC only prints/logs.",
+        "No use of setpoints."
+      ],
+      "deliverable": "The communication path is proven and observable.",
+      "gate": "From this phase onward, heartbeat and timeout behavior must exist.",
+      "messages": [
+        "CV_HEARTBEAT",
+        "TARGET_REPORT"
+      ],
+      "logs": [
+        "seq",
+        "cv_state",
+        "detected",
+        "class_id",
+        "confidence",
+        "x_error",
+        "y_error",
+        "bbox_area"
+      ]
+    },
+    {
+      "id": 5,
+      "title": "LOCK_REQUEST Handshake",
+      "milestone": "B — Communication Only",
+      "goal": "Prove state negotiation without movement.",
+      "stage": "Authority negotiation",
+      "authority": "Handshake only",
+      "motion": "No motion",
+      "risk": 3,
+      "autonomy": 3,
+      "communication": 2,
+      "validation": [
+        "Accepted path: CV SEARCH → LOCK_REQUEST → FC LOCK_ACCEPTED → CV LOCK.",
+        "Rejected path: autonomy_allowed=false → FC LOCK_REJECTED → CV remains SEARCH.",
+        "Verify repeated requests are rate-limited."
+      ],
+      "success": [
+        "CV never enters LOCK without FC acceptance.",
+        "FC can reject lock.",
+        "CV handles rejection cleanly.",
+        "Repeated requests are rate-limited.",
+        "No movement commands exist yet."
+      ],
+      "adds": [
+        "LOCK_REQUEST from CV",
+        "LOCK_ACCEPTED response from FC",
+        "LOCK_REJECTED response from FC",
+        "Rate limit for repeated lock requests",
+        "Explicit separation between detection confidence and control authority"
+      ],
+      "forbidden": [
+        "No CV self-authorizing LOCK.",
+        "No movement commands.",
+        "No accepting stale requests.",
+        "No bypass of FC autonomy_allowed checks."
+      ],
+      "deliverable": "Authority is correct: the FC decides whether CV may enter LOCK.",
+      "gate": "CV only enters LOCK after FC acceptance.",
+      "messages": [
+        "LOCK_REQUEST",
+        "LOCK_ACCEPTED",
+        "LOCK_REJECTED"
+      ],
+      "logs": [
+        "request time",
+        "autonomy_allowed",
+        "response",
+        "state transition reason"
+      ]
+    },
+    {
+      "id": 6,
+      "title": "LOCK State, Still No Motion",
+      "milestone": "B — Communication Only",
+      "goal": "Prove LOCK tracking and dry-run setpoints before commanding motion.",
+      "stage": "Dry-run guidance",
+      "authority": "Dry-run setpoints",
+      "motion": "No motion",
+      "risk": 3,
+      "autonomy": 3,
+      "communication": 3,
+      "validation": [
+        "Move object left and right in the camera view.",
+        "Watch dry-run yaw_rate sign and magnitude.",
+        "Confirm vx_body stays zero.",
+        "Confirm FC ignores dry_run=true setpoints."
+      ],
+      "success": [
+        "yaw_rate sign changes correctly.",
+        "yaw_rate magnitude increases with x_error.",
+        "vx_body stays zero.",
+        "Target lost causes CV to exit LOCK or notify FC.",
+        "FC detects stale setpoints."
+      ],
+      "adds": [
+        "CV_SETPOINT messages",
+        "dry_run=true field",
+        "LOCK tracking behavior",
+        "FC stale-setpoint detection",
+        "Target-lost notification/exit path"
+      ],
+      "forbidden": [
+        "No application of setpoints to control.",
+        "No forward motion.",
+        "No yaw motion.",
+        "No stale setpoints used by FC."
+      ],
+      "deliverable": "Guidance logic can be inspected safely while ignored by the FC.",
+      "gate": "This proves guidance logic without risk.",
+      "messages": [
+        "CV_SETPOINT dry_run=true",
+        "TARGET_LOST"
+      ],
+      "logs": [
+        "confidence",
+        "x_error",
+        "vx_body",
+        "yaw_rate",
+        "dry_run"
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Yaw-Only Control",
+      "milestone": "C — Controlled Lock",
+      "goal": "Allow the FC to use only CV-generated yaw rate.",
+      "stage": "First closed loop",
+      "authority": "Yaw only",
+      "motion": "Yaw only",
+      "risk": 4,
+      "autonomy": 4,
+      "communication": 3,
+      "validation": [
+        "Start with props off.",
+        "Bench-test command outputs.",
+        "Then use the safest tethered/controlled test if appropriate.",
+        "Confirm object-left/object-right yaw direction."
+      ],
+      "success": [
+        "No forward motion.",
+        "Yaw direction is correct.",
+        "Yaw command is smooth enough.",
+        "FC clamps excessive yaw commands.",
+        "UART timeout stops yaw command.",
+        "Target lost stops yaw command."
+      ],
+      "adds": [
+        "vx_body = 0",
+        "yaw_rate = K_yaw * x_error",
+        "FC yaw-rate clamp",
+        "UART timeout stop behavior",
+        "Target-lost stop behavior"
+      ],
+      "forbidden": [
+        "No forward motion.",
+        "No unclamped yaw commands.",
+        "No yaw on stale target.",
+        "No yaw after UART timeout."
+      ],
+      "deliverable": "First real closed-loop CV behavior: rotate to center object.",
+      "gate": "Yaw-only is the first motion milestone.",
+      "messages": [
+        "CV_SETPOINT yaw only"
+      ],
+      "logs": [
+        "x_error",
+        "yaw_rate requested",
+        "yaw_rate clamped",
+        "target_stale",
+        "timeout"
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Slow Forward Approach",
+      "milestone": "C — Controlled Lock",
+      "goal": "Add forward motion only when the target is centered.",
+      "stage": "Approach behavior",
+      "authority": "Yaw + gated forward",
+      "motion": "Slow forward only when centered",
+      "risk": 5,
+      "autonomy": 5,
+      "communication": 3,
+      "validation": [
+        "Target off-center: yaw only.",
+        "Target centered: move forward slowly.",
+        "Target lost: stop forward motion.",
+        "TOF too close: FC blocks forward motion."
+      ],
+      "success": [
+        "Forward motion only occurs when centered.",
+        "FC can force vx_body = 0.",
+        "TOF prevents collision.",
+        "CV losing target exits approach.",
+        "Setpoints remain bounded."
+      ],
+      "adds": [
+        "center_deadband check",
+        "slow_forward_speed",
+        "FC override for TOF, target stale, confidence drop, altitude unsafe, manual override, UART timeout",
+        "Bounded setpoints"
+      ],
+      "forbidden": [
+        "No forward movement when off-center.",
+        "No forward movement when target is stale.",
+        "No forward movement if TOF says too close.",
+        "No forward movement on manual override or UART timeout."
+      ],
+      "deliverable": "The LOCK state is proven with controlled centering and approach.",
+      "gate": "FC still owns safety and may force vx_body=0 at any time.",
+      "messages": [
+        "CV_SETPOINT yaw + vx_body"
+      ],
+      "logs": [
+        "x_error",
+        "confidence_avg",
+        "stable",
+        "vx_body",
+        "TOF override",
+        "manual override"
+      ]
+    },
+    {
+      "id": 9,
+      "title": "VERIFY State",
+      "milestone": "D — Verification Loop",
+      "goal": "Add final verify behavior without overcomplicating it.",
+      "stage": "Verification",
+      "authority": "FC-controlled verify pattern",
+      "motion": "FC verify pattern",
+      "risk": 4,
+      "autonomy": 4,
+      "communication": 4,
+      "validation": [
+        "FC commands ENTER_VERIFY.",
+        "CV enters VERIFY only when commanded.",
+        "CV sends VERIFY_STATUS during sequence.",
+        "CV sends VERIFY_REPORT at the end.",
+        "FC returns to MISSION and CV returns to SEARCH."
+      ],
+      "success": [
+        "FC can command ENTER_VERIFY.",
+        "CV enters VERIFY only when commanded.",
+        "CV sends VERIFY_STATUS during sequence.",
+        "CV sends VERIFY_REPORT at end.",
+        "FC returns to MISSION.",
+        "CV returns to SEARCH."
+      ],
+      "adds": [
+        "FC LOCK → FC VERIFY",
+        "CV LOCK → CV VERIFY",
+        "hold/yaw-left/center/yaw-right/center/finish verify sequence",
+        "verify metrics collection"
+      ],
+      "forbidden": [
+        "No CV-driven entry to VERIFY without FC command.",
+        "No unbounded verify movement.",
+        "No missing report at sequence end.",
+        "No stuck VERIFY state."
+      ],
+      "deliverable": "A simple repeatable verify sequence with metrics.",
+      "gate": "VERIFY is triggered only by FC when close, centered, confident, and stable.",
+      "messages": [
+        "ENTER_VERIFY",
+        "VERIFY_STATUS",
+        "VERIFY_REPORT"
+      ],
+      "logs": [
+        "avg_confidence",
+        "min_confidence",
+        "detection_rate",
+        "centered_rate",
+        "class_consistency",
+        "lost_frame_count"
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Full Loop + Replay Testing",
+      "milestone": "D — Verification Loop",
+      "goal": "Make the whole autonomy loop repeatable and debuggable.",
+      "stage": "Replay + robustness",
+      "authority": "Full tested loop",
+      "motion": "Full gated loop",
+      "risk": 3,
+      "autonomy": 5,
+      "communication": 5,
+      "validation": [
+        "Run MISSION/SEARCH → LOCK_REQUEST → LOCK/LOCK → VERIFY/VERIFY → MISSION/SEARCH.",
+        "Run multiple trials.",
+        "Verify correct state transition order.",
+        "Replay detections without live camera.",
+        "Replay FC messages into CV module.",
+        "Plot confidence and setpoints."
+      ],
+      "success": [
+        "The autonomy loop works repeatedly.",
+        "Every transition has a logged reason.",
+        "Every FC command has an ACK or response.",
+        "Every CV request has a timeout path.",
+        "Every setpoint is bounded.",
+        "No state gets stuck forever.",
+        "Bad detections do not trigger lock.",
+        "Target loss exits lock.",
+        "Verify completes and resets state.",
+        "Logs are enough to debug failures."
+      ],
+      "adds": [
+        "camera/video recording",
+        "UART logs",
+        "replay detections without live camera",
+        "replay FC messages into CV module",
+        "plot confidence and setpoints",
+        "end-to-end regression testing"
+      ],
+      "forbidden": [
+        "No transition without a logged reason.",
+        "No request without a timeout path.",
+        "No unbounded setpoint.",
+        "No untested repeated loop."
+      ],
+      "deliverable": "A repeatable, debuggable autonomy loop.",
+      "gate": "Every transition, command, request, timeout, and setpoint must be logged and bounded.",
+      "messages": [
+        "All previous messages",
+        "ACK/response",
+        "timeout paths"
+      ],
+      "logs": [
+        "transition reason",
+        "ACK/response",
+        "timeout",
+        "bounded setpoint",
+        "replay trial result"
+      ]
+    }
+  ],
+  "milestones": [
+    {
+      "id": "A",
+      "title": "Milestone A — Vision Only",
+      "phaseRange": "Phases 0–3",
+      "deliverable": "Pi can detect objects, select a target, compute errors, and decide lock_ready.",
+      "constraint": "No FC needed.",
+      "phaseIds": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "color": "vision"
+    },
+    {
+      "id": "B",
+      "title": "Milestone B — Communication Only",
+      "phaseRange": "Phases 4–6",
+      "deliverable": "Pi and RP2350 can exchange target reports, lock requests, lock accepts/rejects, and dry-run setpoints.",
+      "constraint": "No motion.",
+      "phaseIds": [
+        4,
+        5,
+        6
+      ],
+      "color": "comms"
+    },
+    {
+      "id": "C",
+      "title": "Milestone C — Controlled Lock",
+      "phaseRange": "Phases 7–8",
+      "deliverable": "Drone can yaw-center the object and slowly approach only when centered.",
+      "constraint": "First motion milestone.",
+      "phaseIds": [
+        7,
+        8
+      ],
+      "color": "control"
+    },
+    {
+      "id": "D",
+      "title": "Milestone D — Verification Loop",
+      "phaseRange": "Phases 9–10",
+      "deliverable": "Drone can approach, verify, report, and return to mission/search.",
+      "constraint": "Full conceptual loop.",
+      "phaseIds": [
+        9,
+        10
+      ],
+      "color": "verify"
+    }
+  ],
+  "tests": [
+    [
+      "Object appears briefly",
+      "No lock request",
+      "Vision filter",
+      [
+        3
+      ]
+    ],
+    [
+      "Object stable for enough frames",
+      "CV sends LOCK_REQUEST",
+      "Lock readiness",
+      [
+        3,
+        5
+      ]
+    ],
+    [
+      "FC rejects lock",
+      "CV stays in SEARCH",
+      "Authority",
+      [
+        5
+      ]
+    ],
+    [
+      "FC accepts lock",
+      "CV enters LOCK",
+      "Authority",
+      [
+        5
+      ]
+    ],
+    [
+      "Object moves left",
+      "CV sends yaw-left correction",
+      "Yaw control",
+      [
+        6,
+        7
+      ]
+    ],
+    [
+      "Object moves right",
+      "CV sends yaw-right correction",
+      "Yaw control",
+      [
+        6,
+        7
+      ]
+    ],
+    [
+      "Object centered",
+      "CV allows slow forward motion",
+      "Approach",
+      [
+        8
+      ]
+    ],
+    [
+      "Object disappears",
+      "CV sends TARGET_LOST; FC exits lock",
+      "Target loss",
+      [
+        6,
+        7,
+        8
+      ]
+    ],
+    [
+      "UART disconnected",
+      "FC exits autonomy / enters hold",
+      "Failsafe",
+      [
+        4,
+        7,
+        8
+      ]
+    ],
+    [
+      "TOF detects close obstacle",
+      "FC blocks forward motion",
+      "Obstacle safety",
+      [
+        8,
+        9
+      ]
+    ],
+    [
+      "Verify finishes",
+      "FC returns to MISSION, CV returns to SEARCH",
+      "Reset loop",
+      [
+        9,
+        10
+      ]
+    ]
+  ],
+  "safetyGates": [
+    {
+      "name": "CV heartbeat timeout",
+      "starts": 4,
+      "owner": "FC",
+      "why": "If CV messages stop, FC exits LOCK and ignores old setpoints.",
+      "failure": "Stale CV authority"
+    },
+    {
+      "name": "FC heartbeat timeout",
+      "starts": 4,
+      "owner": "CV",
+      "why": "CV can stop requesting/commanding when the FC link is gone.",
+      "failure": "CV thinks authority exists when it does not"
+    },
+    {
+      "name": "Message sequence number check",
+      "starts": 4,
+      "owner": "Both",
+      "why": "Detect dropped, repeated, or out-of-order UART messages.",
+      "failure": "Using old or malformed data"
+    },
+    {
+      "name": "Stale target timeout",
+      "starts": 4,
+      "owner": "CV + FC",
+      "why": "Target loss must stop approach setpoints.",
+      "failure": "Approach continues after target disappears"
+    },
+    {
+      "name": "Maximum setpoint limits",
+      "starts": 6,
+      "owner": "FC",
+      "why": "Bound yaw and velocity before any real motion.",
+      "failure": "Excessive command magnitude"
+    },
+    {
+      "name": "Lock request rate limit",
+      "starts": 5,
+      "owner": "CV + FC",
+      "why": "Prevent request spam and unstable negotiations.",
+      "failure": "Repeated lock attempts flood FC"
+    },
+    {
+      "name": "State transition timeout",
+      "starts": 5,
+      "owner": "Both",
+      "why": "No state should get stuck forever waiting for the other side.",
+      "failure": "Deadlock or stuck state"
+    },
+    {
+      "name": "Explicit ABORT_LOCK message",
+      "starts": 5,
+      "owner": "Both",
+      "why": "Either side can end CV lock intentionally.",
+      "failure": "Ambiguous exit from autonomy"
+    },
+    {
+      "name": "Manual override behavior",
+      "starts": 4,
+      "owner": "FC",
+      "why": "Human/manual override must beat CV control.",
+      "failure": "CV continues when manual override is active"
+    },
+    {
+      "name": "TOF distance too close override",
+      "starts": 8,
+      "owner": "FC",
+      "why": "FC blocks forward motion when too close.",
+      "failure": "Collision risk during approach"
+    },
+    {
+      "name": "Autonomy allowed gate",
+      "starts": 5,
+      "owner": "FC",
+      "why": "FC can reject lock when autonomy is disallowed.",
+      "failure": "CV enters LOCK without permission"
+    },
+    {
+      "name": "Dry-run setpoint ignore",
+      "starts": 6,
+      "owner": "FC",
+      "why": "Phase 6 proves guidance while FC refuses to apply it.",
+      "failure": "Motion before motion phases"
+    }
+  ],
+  "messages": {
+    "TARGET_REPORT": {
+      "phase": 4,
+      "direction": "CV → FC",
+      "purpose": "Report perception state without control authority.",
+      "fields": {
+        "type": "TARGET_REPORT",
+        "seq": 42,
+        "cv_state": "SEARCH",
+        "detected": true,
+        "class_id": 39,
+        "confidence": 0.81,
+        "x_error": -0.12,
+        "y_error": 0.03,
+        "bbox_area": 0.18
+      },
+      "fc_behavior": "Print/log only. Reject malformed packets. Detect heartbeat timeout."
+    },
+    "LOCK_REQUEST": {
+      "phase": 5,
+      "direction": "CV → FC",
+      "purpose": "Ask FC for authority to enter LOCK after stable confidence filtering.",
+      "fields": {
+        "type": "LOCK_REQUEST",
+        "seq": 77,
+        "cv_state": "SEARCH",
+        "target_class_id": 39,
+        "avg_confidence": 0.76,
+        "detected_frames": 10,
+        "x_error": -0.09
+      },
+      "fc_behavior": "Respond LOCK_ACCEPTED only when autonomy_allowed and mission state permit it; otherwise LOCK_REJECTED."
+    },
+    "LOCK_ACCEPTED": {
+      "phase": 5,
+      "direction": "FC → CV",
+      "purpose": "Grant CV permission to enter LOCK.",
+      "fields": {
+        "type": "LOCK_ACCEPTED",
+        "seq": 78,
+        "fc_state": "LOCK",
+        "reason": "autonomy_allowed=true"
+      },
+      "fc_behavior": "FC records transition reason and starts lock-time watchdogs."
+    },
+    "CV_SETPOINT_DRY_RUN": {
+      "phase": 6,
+      "direction": "CV → FC",
+      "purpose": "Send tracking guidance for logging only.",
+      "fields": {
+        "type": "CV_SETPOINT",
+        "seq": 120,
+        "cv_state": "LOCK",
+        "confidence": 0.79,
+        "x_error": -0.18,
+        "vx_body": 0.0,
+        "yaw_rate": -3.2,
+        "dry_run": true
+      },
+      "fc_behavior": "Log and ignore because dry_run=true."
+    },
+    "CV_SETPOINT_ACTIVE": {
+      "phase": 7,
+      "direction": "CV → FC",
+      "purpose": "Command yaw-only or gated approach setpoints after safety gates are active.",
+      "fields": {
+        "type": "CV_SETPOINT",
+        "seq": 184,
+        "cv_state": "LOCK",
+        "confidence": 0.82,
+        "x_error": 0.08,
+        "vx_body": 0.3,
+        "yaw_rate": 1.4,
+        "dry_run": false
+      },
+      "fc_behavior": "Clamp yaw and velocity; override vx_body if target stale, confidence drops, TOF close, altitude unsafe, manual override, or UART timeout."
+    },
+    "ENTER_VERIFY": {
+      "phase": 9,
+      "direction": "FC → CV",
+      "purpose": "Move both sides from LOCK to VERIFY when FC conditions are satisfied.",
+      "fields": {
+        "type": "ENTER_VERIFY",
+        "seq": 231,
+        "fc_state": "VERIFY",
+        "reason": "tof_range_centered_confident_stable"
+      },
+      "fc_behavior": "FC controls verify motion pattern; CV records metrics."
+    },
+    "VERIFY_REPORT": {
+      "phase": 9,
+      "direction": "CV → FC",
+      "purpose": "Summarize verification confidence and stability at sequence end.",
+      "fields": {
+        "type": "VERIFY_REPORT",
+        "seq": 260,
+        "avg_confidence": 0.81,
+        "min_confidence": 0.68,
+        "detection_rate": 0.94,
+        "centered_rate": 0.77,
+        "class_consistency": 1.0,
+        "lost_frame_count": 2
+      },
+      "fc_behavior": "Record report, return to MISSION; CV returns to SEARCH."
+    },
+    "ABORT_LOCK": {
+      "phase": 5,
+      "direction": "Either direction",
+      "purpose": "Explicitly exit LOCK due to target loss, timeout, manual override, unsafe distance, or state-transition timeout.",
+      "fields": {
+        "type": "ABORT_LOCK",
+        "seq": 301,
+        "reason": "target_lost",
+        "last_cv_state": "LOCK",
+        "last_fc_state": "LOCK"
+      },
+      "fc_behavior": "Stop CV control, ignore old setpoints, return to safe mission/hold behavior."
+    }
+  },
+  "thresholds": {
+    "detect_confidence": 0.6,
+    "lock_avg_confidence": 0.7,
+    "lock_confirm_frames": 10,
+    "lost_frames_limit": 15,
+    "center_deadband": 0.15,
+    "slow_forward_speed": 0.3,
+    "max_yaw_rate": 20,
+    "k_yaw": 18,
+    "tof_close_m": 0.75
+  },
+  "firstSprint": [
+    "Install YOLO11n.",
+    "Open camera.",
+    "Draw detections.",
+    "Select highest-confidence object.",
+    "Compute x_error.",
+    "Print SEARCH state info.",
+    "Log confidence and bbox data."
+  ]
+};
+
+    const $ = (id) => document.getElementById(id);
+    const storagePrefix = "cv-autonomy-plan-dashboard:";
+    const store = {
+      getItem(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } },
+      setItem(key, value) { try { window.localStorage.setItem(key, value); } catch (e) { /* persistence optional */ } },
+      removeItem(key) { try { window.localStorage.removeItem(key); } catch (e) { /* persistence optional */ } },
+      keys() { try { return Object.keys(window.localStorage); } catch (e) { return []; } }
+    };
+    let selectedPhaseId = 0;
+    let selectedMessageKey = "TARGET_REPORT";
+    let selectedScenario = "stable";
+
+    const milestoneKey = (milestoneText) => (milestoneText || "").slice(0, 1);
+    const milestoneClass = (milestoneText) => `m-${milestoneKey(milestoneText)}`;
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+    const safeId = (s) => String(s).replace(/[^a-z0-9_-]/gi, "_");
+    const phaseById = (id) => DATA.phases.find(p => p.id === Number(id));
+
+    function toast(message) {
+      const t = $("toast");
+      t.textContent = message;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1400);
+    }
+
+    function getThemeColor(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function loadTheme() {
+      const saved = store.getItem(storagePrefix + "theme");
+      if (saved) document.documentElement.dataset.theme = saved;
+    }
+
+    function toggleTheme() {
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      store.setItem(storagePrefix + "theme", next);
+      requestAnimationFrame(() => {
+        drawProgressionChart();
+        drawMilestoneChart();
+        drawConfidenceChart(selectedScenario);
+      });
+    }
+
+    function getSearch() {
+      return ($("globalSearch")?.value || "").trim().toLowerCase();
+    }
+
+    function getMilestoneFilter() {
+      return $("milestoneFilter")?.value || "All";
+    }
+
+    function phaseMatchesFilters(p) {
+      const q = getSearch();
+      const m = getMilestoneFilter();
+      const matchesMilestone = m === "All" || milestoneKey(p.milestone) === m;
+      if (!matchesMilestone) return false;
+      if (!q) return true;
+      const hay = [
+        p.id, p.title, p.milestone, p.goal, p.stage, p.authority, p.motion,
+        p.deliverable, p.gate, ...(p.validation || []), ...(p.success || []),
+        ...(p.adds || []), ...(p.forbidden || []), ...(p.messages || []), ...(p.logs || [])
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    }
+
+    function renderMainRule() {
+      $("mainRule").textContent = DATA.mainRule;
+      $("quickStats").innerHTML = `
+        <div class="metric-card"><div class="metric">${DATA.phases.length}</div><div class="metric-label">Phases</div></div>
+        <div class="metric-card"><div class="metric">${DATA.milestones.length}</div><div class="metric-label">Milestones</div></div>
+        <div class="metric-card"><div class="metric">${DATA.safetyGates.length}</div><div class="metric-label">Safety gates</div></div>
+        <div class="metric-card"><div class="metric">${DATA.tests.length}</div><div class="metric-label">Matrix tests</div></div>
+      `;
+    }
+
+    function renderNav() {
+      const nav = $("phaseNav");
+      nav.innerHTML = DATA.phases.map(p => `
+        <button class="nav-phase ${p.id === selectedPhaseId ? "active" : ""}" data-phase="${p.id}" type="button">
+          <span class="phase-num">${p.id}</span>
+          <span>
+            <span class="nav-phase-title">${esc(p.title)}</span>
+            <span class="nav-phase-meta">${esc(p.milestone)} · ${esc(p.motion)}</span>
+          </span>
+          <span class="milestone-dot ${milestoneClass(p.milestone)}" title="${esc(p.milestone)}"></span>
+        </button>
+      `).join("");
+      nav.querySelectorAll("[data-phase]").forEach(btn => {
+        btn.addEventListener("click", () => selectPhase(Number(btn.dataset.phase), true));
+      });
+    }
+
+    function renderPhaseFlow() {
+      const svg = $("phaseFlowSvg");
+      const w = 2260, h = 330, nodeW = 162, nodeH = 88, gap = 32, y = 72, x0 = 30;
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.setAttribute("width", w);
+      svg.setAttribute("height", h);
+      svg.innerHTML = `
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L9,3 z" fill="rgba(190,210,240,.78)"></path>
+          </marker>
+          <marker id="arrowSoft" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L9,3 z" fill="rgba(190,210,240,.42)"></path>
+          </marker>
+          <linearGradient id="nodeGradA" x1="0" x2="1"><stop stop-color="rgba(96,165,250,.30)"/><stop offset="1" stop-color="rgba(96,165,250,.08)"/></linearGradient>
+          <linearGradient id="nodeGradB" x1="0" x2="1"><stop stop-color="rgba(52,211,153,.30)"/><stop offset="1" stop-color="rgba(52,211,153,.08)"/></linearGradient>
+          <linearGradient id="nodeGradC" x1="0" x2="1"><stop stop-color="rgba(245,158,11,.30)"/><stop offset="1" stop-color="rgba(245,158,11,.08)"/></linearGradient>
+          <linearGradient id="nodeGradD" x1="0" x2="1"><stop stop-color="rgba(192,132,252,.30)"/><stop offset="1" stop-color="rgba(192,132,252,.08)"/></linearGradient>
+        </defs>
+      `;
+
+      const safetyX = x0 + 4 * (nodeW + gap) - 14;
+      const safetyW = 7 * nodeW + 6 * gap + 28;
+      svg.innerHTML += `
+        <rect class="svg-band" x="${safetyX}" y="210" width="${safetyW}" height="74"></rect>
+        <text class="svg-safe" x="${safetyX + 18}" y="239">Safety / failsafe layer</text>
+        <text class="svg-label" x="${safetyX + 18}" y="260">Added from Phase 4 onward: heartbeats, sequence checks, stale target timeout, bounds, manual override, ABORT_LOCK.</text>
+      `;
+
+      DATA.phases.forEach((p, i) => {
+        const x = x0 + i * (nodeW + gap);
+        const grad = `nodeGrad${milestoneKey(p.milestone)}`;
+        if (i < DATA.phases.length - 1) {
+          const x1 = x + nodeW + 4;
+          const x2 = x + nodeW + gap - 8;
+          svg.innerHTML += `<path class="svg-arrow" d="M${x1},${y + nodeH/2} L${x2},${y + nodeH/2}"></path>`;
+        }
+        if (p.id >= 4) {
+          svg.innerHTML += `<path class="svg-arrow-soft" d="M${x + nodeW/2},210 C${x + nodeW/2},190 ${x + nodeW/2},180 ${x + nodeW/2},${y + nodeH + 8}"></path>`;
+        }
+        const selected = p.id === selectedPhaseId ? "selected" : "";
+        const dim = phaseMatchesFilters(p) ? "" : "dim";
+        const words = p.title.split(" ");
+        const line1 = words.slice(0, 2).join(" ");
+        const line2 = words.slice(2, 5).join(" ");
+        const line3 = words.slice(5).join(" ");
+        svg.innerHTML += `
+          <g class="svg-node clickable ${selected} ${dim}" data-phase="${p.id}" tabindex="0" role="button" aria-label="Phase ${p.id} ${esc(p.title)}">
+            <rect x="${x}" y="${y}" width="${nodeW}" height="${nodeH}" fill="url(#${grad})"></rect>
+            <text class="svg-small svg-muted" x="${x+14}" y="${y+21}">PHASE ${p.id}</text>
+            <text class="svg-title" x="${x+14}" y="${y+43}">${esc(line1)}</text>
+            <text class="svg-title" x="${x+14}" y="${y+62}">${esc(line2)}</text>
+            ${line3 ? `<text class="svg-title" x="${x+14}" y="${y+81}">${esc(line3)}</text>` : ""}
+            <circle cx="${x+nodeW-17}" cy="${y+18}" r="5" fill="var(--mcolor)" class="${milestoneClass(p.milestone)}"></circle>
+          </g>
+        `;
+      });
+
+      svg.querySelectorAll("[data-phase]").forEach(g => {
+        g.addEventListener("click", () => selectPhase(Number(g.dataset.phase), false));
+        g.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectPhase(Number(g.dataset.phase), false);
+          }
+        });
+      });
+    }
+
+    function checkedKey(phaseId, itemIndex) {
+      return `${storagePrefix}phase:${phaseId}:success:${itemIndex}`;
+    }
+
+    function getPhaseProgress(phase) {
+      if (!phase.success?.length) return 0;
+      const done = phase.success.filter((_, i) => store.getItem(checkedKey(phase.id, i)) === "1").length;
+      return Math.round((done / phase.success.length) * 100);
+    }
+
+    function renderPhaseDetail() {
+      const p = phaseById(selectedPhaseId);
+      const checklist = p.success.map((s, i) => {
+        const checked = store.getItem(checkedKey(p.id, i)) === "1";
+        return `
+          <label class="check-item ${checked ? "done" : ""}">
+            <input type="checkbox" data-check-phase="${p.id}" data-check-index="${i}" ${checked ? "checked" : ""}>
+            <span>${esc(s)}</span>
+          </label>`;
+      }).join("");
+
+      $("phaseDetailPanel").innerHTML = `
+        <div class="phase-detail">
+          <div>
+            <div class="detail-title">
+              <div>
+                <div class="pill-row" style="margin-bottom:9px;">
+                  <span class="pill ${milestoneClass(p.milestone)}">${esc(p.milestone)}</span>
+                  <span class="pill info">${esc(p.stage)}</span>
+                  <span class="pill ${p.id >= 7 ? "warn" : "good"}">${esc(p.motion)}</span>
+                </div>
+                <h3>${esc(p.title)}</h3>
+              </div>
+              <div class="phase-index-large">${p.id}</div>
+            </div>
+            <p class="subtitle">${esc(p.goal)}</p>
+            <div class="detail-grid">
+              <div class="mini"><b>Authority</b><span>${esc(p.authority)}</span></div>
+              <div class="mini"><b>Deliverable</b><span>${esc(p.deliverable)}</span></div>
+              <div class="mini"><b>Gate</b><span>${esc(p.gate)}</span></div>
+              <div class="mini"><b>Messages</b><span>${p.messages.length ? p.messages.map(esc).join(", ") : "None"}</span></div>
+            </div>
+            <div class="progress-shell" title="Local success checklist progress"><div class="progress-fill" style="width:${getPhaseProgress(p)}%"></div></div>
+            <p class="subtitle" style="font-size:.84rem;margin-top:8px;">Local checklist progress: ${getPhaseProgress(p)}%</p>
+          </div>
+          <div class="grid two">
+            <div class="list-card">
+              <h4>Add in this phase</h4>
+              <ul class="clean">${p.adds.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+            </div>
+            <div class="list-card">
+              <h4>Do not do yet</h4>
+              <ul class="clean">${p.forbidden.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+            </div>
+            <div class="list-card">
+              <h4>Validation checkpoint</h4>
+              <ul class="clean">${p.validation.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+            </div>
+            <div class="list-card">
+              <h4>Log / observe</h4>
+              <ul class="clean">${p.logs.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+            </div>
+            <div class="list-card span-2">
+              <h4>Success criteria</h4>
+              <div class="checklist">${checklist}</div>
+            </div>
+          </div>
+        </div>
+      `;
+      $("phaseDetailPanel").querySelectorAll("input[type='checkbox'][data-check-phase]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          const key = checkedKey(cb.dataset.checkPhase, cb.dataset.checkIndex);
+          store.setItem(key, cb.checked ? "1" : "0");
+          cb.closest(".check-item").classList.toggle("done", cb.checked);
+          renderPhaseCards();
+          renderPhaseDetailHeaderOnly();
+        });
+      });
+    }
+
+    function renderPhaseDetailHeaderOnly() {
+      const p = phaseById(selectedPhaseId);
+      const fill = $("phaseDetailPanel")?.querySelector(".progress-fill");
+      const label = $("phaseDetailPanel")?.querySelector(".progress-shell + p");
+      if (fill) fill.style.width = getPhaseProgress(p) + "%";
+      if (label) label.textContent = `Local checklist progress: ${getPhaseProgress(p)}%`;
+    }
+
+    function renderMilestones() {
+      $("milestoneCards").innerHTML = DATA.milestones.map(m => `
+        <div class="panel">
+          <div class="pill-row" style="margin-bottom:10px;">
+            <span class="pill m-${m.id}">${esc(m.phaseRange)}</span>
+          </div>
+          <h3>${esc(m.title)}</h3>
+          <p class="subtitle">${esc(m.deliverable)}</p>
+          <div class="progress-shell"><div class="progress-fill" style="width:${(m.phaseIds.length / DATA.phases.length) * 100}%"></div></div>
+          <p class="subtitle" style="font-size:.84rem;margin-top:8px;">${esc(m.constraint)}</p>
+          <div class="pill-row" style="margin-top:10px;">
+            ${m.phaseIds.map(id => `<button type="button" class="btn small" data-phase="${id}">P${id}</button>`).join("")}
+          </div>
+        </div>
+      `).join("");
+      $("milestoneCards").querySelectorAll("[data-phase]").forEach(btn => {
+        btn.addEventListener("click", () => selectPhase(Number(btn.dataset.phase), true));
+      });
+    }
+
+    function renderPhaseCards() {
+      const cards = $("phaseCards");
+      cards.innerHTML = DATA.phases.map(p => {
+        const hidden = phaseMatchesFilters(p) ? "" : "hidden";
+        const progress = getPhaseProgress(p);
+        return `
+          <article class="phase-card ${p.id === selectedPhaseId ? "selected" : ""} ${hidden}" data-phase="${p.id}">
+            <span class="phase-num">${p.id}</span>
+            <div class="pill-row" style="margin-bottom:8px;">
+              <span class="pill ${milestoneClass(p.milestone)}">${esc(p.milestone)}</span>
+              <span class="pill ${p.id >= 7 ? "warn" : "good"}">${esc(p.motion)}</span>
+            </div>
+            <h3>${esc(p.title)}</h3>
+            <p>${esc(p.goal)}</p>
+            <div class="progress-shell"><div class="progress-fill" style="width:${progress}%"></div></div>
+            <p style="font-size:.78rem;margin-top:7px;">Checklist progress: ${progress}%</p>
+          </article>
+        `;
+      }).join("");
+      cards.querySelectorAll("[data-phase]").forEach(card => {
+        card.addEventListener("click", () => selectPhase(Number(card.dataset.phase), true));
+      });
+    }
+
+    function renderThresholdTable() {
+      const labels = {
+        detect_confidence: "Minimum detection confidence",
+        lock_avg_confidence: "Average confidence needed for lock",
+        lock_confirm_frames: "Consecutive frames for lock",
+        lost_frames_limit: "Lost-frame limit",
+        center_deadband: "Centered x_error deadband",
+        slow_forward_speed: "Slow forward speed, m/s",
+        max_yaw_rate: "Max yaw rate, deg/s",
+        k_yaw: "Yaw gain, deg/s per x_error",
+        tof_close_m: "TOF too-close threshold, m"
+      };
+      $("thresholdTable").innerHTML = `
+        <thead><tr><th>Threshold</th><th>Value</th><th>Used for</th></tr></thead>
+        <tbody>
+          ${Object.entries(DATA.thresholds).map(([k,v]) => `
+            <tr><td>${esc(labels[k] || k)}</td><td class="mono">${esc(v)}</td><td>${esc(k)}</td></tr>
+          `).join("")}
+        </tbody>
+      `;
+    }
+
+    function renderMessageInspector() {
+      const keys = Object.keys(DATA.messages);
+      $("messageButtons").innerHTML = keys.map(k => {
+        const m = DATA.messages[k];
+        return `
+          <button class="message-button ${k === selectedMessageKey ? "active" : ""}" data-message="${esc(k)}" type="button">
+            <strong>${esc(k)}</strong>
+            <small>${esc(m.direction)} · Phase ${esc(m.phase)}</small>
+          </button>
+        `;
+      }).join("");
+      $("messageButtons").querySelectorAll("[data-message]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedMessageKey = btn.dataset.message;
+          renderMessageInspector();
+        });
+      });
+
+      const m = DATA.messages[selectedMessageKey];
+      $("messageDetail").innerHTML = `
+        <div class="pill-row" style="margin-bottom:10px;">
+          <span class="pill info">${esc(m.direction)}</span>
+          <span class="pill ${milestoneClass(phaseById(m.phase)?.milestone || "A")}">Phase ${esc(m.phase)}</span>
+        </div>
+        <h3>${esc(selectedMessageKey)}</h3>
+        <p class="subtitle">${esc(m.purpose)}</p>
+        <div class="grid two" style="margin:13px 0;">
+          <div class="mini"><b>Expected behavior</b><span>${esc(m.fc_behavior)}</span></div>
+          <div class="mini"><b>Introduced around</b><span>${esc(phaseById(m.phase)?.title || "phase " + m.phase)}</span></div>
+        </div>
+        <pre>${esc(JSON.stringify(m.fields, null, 2))}</pre>
+      `;
+    }
+
+    function renderSafetyTable() {
+      $("safetyTable").innerHTML = `
+        <thead>
+          <tr>
+            <th>Gate</th><th>Starts</th><th>Owner</th><th>Why it exists</th><th>Prevents</th><th>Coverage</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${DATA.safetyGates.map(g => `
+            <tr>
+              <td><strong>${esc(g.name)}</strong></td>
+              <td><span class="pill warn">P${g.starts}+</span></td>
+              <td>${esc(g.owner)}</td>
+              <td>${esc(g.why)}</td>
+              <td>${esc(g.failure)}</td>
+              <td class="mono">${DATA.phases.map(p => p.id >= g.starts ? "■" : "·").join(" ")}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      `;
+    }
+
+    function renderTestTable() {
+      $("testTable").innerHTML = `
+        <thead><tr><th>Test</th><th>Expected result</th><th>Category</th><th>Proven by</th></tr></thead>
+        <tbody>
+          ${DATA.tests.map(([test, expected, category, phaseIds]) => `
+            <tr>
+              <td>${esc(test)}</td>
+              <td>${esc(expected)}</td>
+              <td><span class="pill info">${esc(category)}</span></td>
+              <td>${phaseIds.map(id => `<button type="button" class="btn small" data-phase="${id}">P${id}</button>`).join(" ")}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      `;
+      $("testTable").querySelectorAll("[data-phase]").forEach(btn => btn.addEventListener("click", () => selectPhase(Number(btn.dataset.phase), true)));
+    }
+
+    function renderPhaseTable() {
+      const rows = DATA.phases
+        .filter(phaseMatchesFilters)
+        .map(p => `
+          <tr>
+            <td><button type="button" class="btn small" data-phase="${p.id}">P${p.id}</button></td>
+            <td><strong>${esc(p.title)}</strong><br><span class="subtitle">${esc(p.stage)}</span></td>
+            <td>${esc(p.goal)}</td>
+            <td>${esc(p.authority)}</td>
+            <td>${esc(p.motion)}</td>
+            <td>${p.messages.length ? p.messages.map(x => `<span class="pill info">${esc(x)}</span>`).join(" ") : "<span class='pill'>None</span>"}</td>
+            <td>${esc(p.gate)}</td>
+          </tr>
+        `).join("");
+      $("phaseTable").innerHTML = `
+        <thead><tr><th>Phase</th><th>Name</th><th>Goal</th><th>Authority</th><th>Motion</th><th>Messages</th><th>Gate</th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="7">No phases match your search/filter.</td></tr>`}</tbody>
+      `;
+      $("phaseTable").querySelectorAll("[data-phase]").forEach(btn => btn.addEventListener("click", () => selectPhase(Number(btn.dataset.phase), true)));
+    }
+
+    function renderFirstSprint() {
+      $("firstSprintChecklist").innerHTML = DATA.firstSprint.map((item, i) => {
+        const key = `${storagePrefix}first-sprint:${i}`;
+        const checked = store.getItem(key) === "1";
+        return `
+          <label class="check-item ${checked ? "done" : ""}">
+            <input type="checkbox" data-first-sprint="${i}" ${checked ? "checked" : ""}>
+            <span>${esc(item)}</span>
+          </label>
+        `;
+      }).join("");
+      $("firstSprintChecklist").querySelectorAll("[data-first-sprint]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          const key = `${storagePrefix}first-sprint:${cb.dataset.firstSprint}`;
+          store.setItem(key, cb.checked ? "1" : "0");
+          cb.closest(".check-item").classList.toggle("done", cb.checked);
+        });
+      });
+    }
+
+    function svgText(svg, x, y, text, cls="svg-title", anchor="start") {
+      svg.innerHTML += `<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}">${esc(text)}</text>`;
+    }
+
+    function renderArchitectureSvg() {
+      const svg = $("architectureSvg");
+      const w = 900, h = 460;
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.setAttribute("width", w);
+      svg.setAttribute("height", h);
+      svg.innerHTML = `
+        <defs>
+          <marker id="archArrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L9,3 z" fill="rgba(190,210,240,.72)"></path>
+          </marker>
+          <linearGradient id="archGrad" x1="0" x2="1"><stop stop-color="rgba(110,231,255,.22)"/><stop offset="1" stop-color="rgba(167,139,250,.14)"/></linearGradient>
+        </defs>
+      `;
+      const boxes = [
+        ["Camera", 40, 78, "Picamera2 / OpenCV"],
+        ["Detector", 210, 78, "YOLO11n"],
+        ["Target Selector", 380, 78, "highest confidence"],
+        ["Confidence Filter", 575, 78, "history + stability"],
+        ["State Machine", 310, 230, "SEARCH / LOCK / VERIFY"],
+        ["Setpoint Generator", 540, 230, "yaw + gated vx"],
+        ["UART Link", 720, 230, "messages.py"],
+        ["Logger + Replay", 260, 365, "video + UART + plots"]
+      ];
+      boxes.forEach(([title, x, y, sub]) => {
+        svg.innerHTML += `<rect x="${x}" y="${y}" width="145" height="72" rx="16" fill="url(#archGrad)" stroke="var(--border2)"></rect>`;
+        svgText(svg, x+14, y+30, title, "svg-title");
+        svgText(svg, x+14, y+52, sub, "svg-label");
+      });
+      const arrows = [
+        [185,114,210,114], [355,114,380,114], [525,114,575,114],
+        [650,150,460,230], [453,230,540,230], [685,266,720,266],
+        [405,302,335,365], [615,302,405,365], [790,302,450,365]
+      ];
+      arrows.forEach(([x1,y1,x2,y2]) => {
+        svg.innerHTML += `<path d="M${x1},${y1} C${x1+20},${y1} ${x2-20},${y2} ${x2},${y2}" stroke="rgba(190,210,240,.62)" stroke-width="2.2" fill="none" marker-end="url(#archArrow)"></path>`;
+      });
+      svg.innerHTML += `
+        <rect x="704" y="55" width="150" height="78" rx="16" fill="rgba(52,211,153,.12)" stroke="rgba(52,211,153,.34)"></rect>
+        <text x="718" y="86" class="svg-title">RP2350 / FC</text>
+        <text x="718" y="108" class="svg-label">owns safety + authority</text>
+        <path d="M780,230 L780,133" stroke="rgba(190,210,240,.62)" stroke-width="2.2" fill="none" marker-end="url(#archArrow)"></path>
+        <path d="M704,100 C660,130 675,197 720,240" stroke="rgba(190,210,240,.28)" stroke-width="2.2" fill="none" marker-end="url(#archArrow)"></path>
+      `;
+    }
+
+    function renderStateSvg() {
+      const svg = $("stateSvg");
+      const w = 900, h = 460;
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.setAttribute("width", w);
+      svg.setAttribute("height", h);
+      svg.innerHTML = `
+        <defs>
+          <marker id="stateArrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L9,3 z" fill="rgba(190,210,240,.72)"></path>
+          </marker>
+        </defs>
+      `;
+      const nodes = [
+        ["CV SEARCH", 52, 90, 150, 70, "P3"],
+        ["LOCK_REQUEST", 260, 90, 160, 70, "P5"],
+        ["CV LOCK", 485, 90, 140, 70, "P6–8"],
+        ["CV VERIFY", 700, 90, 140, 70, "P9"],
+        ["FC MISSION", 52, 285, 150, 70, "normal"],
+        ["FC LOCK", 485, 285, 140, 70, "accepted"],
+        ["FC VERIFY", 700, 285, 140, 70, "commanded"],
+        ["ABORT / HOLD", 285, 285, 160, 70, "failsafe"]
+      ];
+      nodes.forEach(([title,x,y,wid,hei,sub]) => {
+        svg.innerHTML += `<rect x="${x}" y="${y}" width="${wid}" height="${hei}" rx="16" fill="rgba(110,231,255,.12)" stroke="var(--border2)"></rect>`;
+        svgText(svg, x+16, y+31, title, "svg-title");
+        svgText(svg, x+16, y+53, sub, "svg-label");
+      });
+      const line = (d, label, lx, ly, cls="") => {
+        svg.innerHTML += `<path d="${d}" stroke="rgba(190,210,240,.62)" stroke-width="2.2" fill="none" marker-end="url(#stateArrow)"></path>`;
+        svgText(svg, lx, ly, label, "svg-label " + cls);
+      };
+      line("M202,125 L260,125", "stable target", 211, 111);
+      line("M420,125 L485,125", "FC accepts", 430, 111);
+      line("M625,125 L700,125", "ENTER_VERIFY", 637, 111);
+      line("M770,160 C770,220 195,220 130,160", "finish → SEARCH", 380, 212);
+      line("M202,320 C300,320 375,160 485,145", "LOCK_ACCEPTED", 258, 257);
+      line("M625,320 L700,320", "VERIFY", 642, 306);
+      line("M420,145 C390,210 390,250 405,285", "reject/timeout", 415, 229);
+      line("M555,160 C555,210 485,255 445,300", "target lost / timeout", 505, 225);
+      line("M700,355 C510,420 210,415 135,355", "return MISSION", 350, 408);
+      svg.innerHTML += `<text x="52" y="58" class="svg-label">CV side</text><text x="52" y="258" class="svg-label">FC side</text>`;
+    }
+
+    function renderSequenceSvg() {
+      const svg = $("sequenceSvg");
+      const w = 1100, h = 650;
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.setAttribute("width", w);
+      svg.setAttribute("height", h);
+      svg.innerHTML = `
+        <defs>
+          <marker id="seqArrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth">
+            <path d="M0,0 L0,6 L9,3 z" fill="rgba(190,210,240,.76)"></path>
+          </marker>
+        </defs>
+      `;
+      const cvX = 210, fcX = 840;
+      svg.innerHTML += `
+        <rect x="${cvX-95}" y="36" width="190" height="48" rx="16" fill="rgba(110,231,255,.15)" stroke="var(--border2)"></rect>
+        <rect x="${fcX-95}" y="36" width="190" height="48" rx="16" fill="rgba(52,211,153,.15)" stroke="var(--border2)"></rect>
+        <text x="${cvX}" y="66" class="svg-title" text-anchor="middle">CV Module / Pi</text>
+        <text x="${fcX}" y="66" class="svg-title" text-anchor="middle">RP2350 / FC</text>
+        <path d="M${cvX},84 L${cvX},615" stroke="rgba(190,210,240,.20)" stroke-width="2"></path>
+        <path d="M${fcX},84 L${fcX},615" stroke="rgba(190,210,240,.20)" stroke-width="2"></path>
+      `;
+      const msgs = [
+        [112, "P4", "CV_HEARTBEAT", "CV→FC", "telemetry only"],
+        [152, "P4", "TARGET_REPORT", "CV→FC", "FC prints/logs"],
+        [205, "P5", "LOCK_REQUEST", "CV→FC", "only after stable target"],
+        [247, "P5", "LOCK_ACCEPTED / LOCK_REJECTED", "FC→CV", "FC owns authority"],
+        [310, "P6", "CV_SETPOINT dry_run=true", "CV→FC", "logged and ignored"],
+        [366, "P7", "CV_SETPOINT yaw only", "CV→FC", "FC clamps yaw"],
+        [422, "P8", "CV_SETPOINT yaw + gated vx", "CV→FC", "FC overrides unsafe vx"],
+        [480, "P9", "ENTER_VERIFY", "FC→CV", "only FC commands verify"],
+        [525, "P9", "VERIFY_STATUS", "CV→FC", "during verify sequence"],
+        [568, "P9", "VERIFY_REPORT", "CV→FC", "then reset states"],
+      ];
+      msgs.forEach(([y, phase, label, dir, note]) => {
+        const forward = dir === "CV→FC";
+        const x1 = forward ? cvX + 10 : fcX - 10;
+        const x2 = forward ? fcX - 10 : cvX + 10;
+        svg.innerHTML += `
+          <path d="M${x1},${y} L${x2},${y}" stroke="rgba(190,210,240,.66)" stroke-width="2.2" fill="none" marker-end="url(#seqArrow)"></path>
+          <rect x="${(cvX+fcX)/2 - 186}" y="${y-17}" width="372" height="34" rx="12" fill="rgba(255,255,255,.055)" stroke="var(--border)"></rect>
+          <text x="${(cvX+fcX)/2}" y="${y-1}" class="svg-title" text-anchor="middle">${esc(label)}</text>
+          <text x="55" y="${y+4}" class="svg-label">${phase}</text>
+          <text x="${(cvX+fcX)/2}" y="${y+28}" class="svg-label" text-anchor="middle">${esc(note)}</text>
+        `;
+      });
+      svg.innerHTML += `<text x="55" y="625" class="svg-label">Rule: motion is impossible until detection, transitions, UART, and failsafes are already proven.</text>`;
+    }
+
+    function selectPhase(id, scrollToDetail = false) {
+      selectedPhaseId = clamp(Number(id), 0, DATA.phases.length - 1);
+      renderNav();
+      renderPhaseFlow();
+      renderPhaseDetail();
+      renderPhaseCards();
+      drawProgressionChart();
+      if (scrollToDetail) {
+        $("phase-detail").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function canvasPrep(canvas) {
+      const ratio = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(320, Math.floor(rect.width * ratio));
+      canvas.height = Math.max(220, Math.floor(rect.height * ratio));
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    function drawAxis(ctx, w, h, left=46, top=24, right=18, bottom=38) {
+      ctx.strokeStyle = getThemeColor("--border2");
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(left, top);
+      ctx.lineTo(left, h-bottom);
+      ctx.lineTo(w-right, h-bottom);
+      ctx.stroke();
+      ctx.fillStyle = getThemeColor("--muted");
+      ctx.font = "12px " + getThemeColor("--sans");
+    }
+
+    function drawProgressionChart() {
+      const canvas = $("progressionChart");
+      if (!canvas) return;
+      const {ctx, w, h} = canvasPrep(canvas);
+      ctx.clearRect(0,0,w,h);
+      const left=48, top=28, right=18, bottom=42;
+      const plotW = w-left-right, plotH = h-top-bottom;
+      drawAxis(ctx,w,h,left,top,right,bottom);
+      for (let i=1;i<=5;i++) {
+        const y = top + plotH - (i/5)*plotH;
+        ctx.strokeStyle = "rgba(180,200,230,.13)";
+        ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(w-right,y); ctx.stroke();
+        ctx.fillStyle = getThemeColor("--muted");
+        ctx.fillText(String(i), 16, y+4);
+      }
+      const series = [
+        ["autonomy", "--accent"],
+        ["communication", "--green"],
+        ["risk", "--warn"]
+      ];
+      const x = (i) => left + (i/(DATA.phases.length-1))*plotW;
+      const y = (v) => top + plotH - (v/5)*plotH;
+      series.forEach(([key, colorVar]) => {
+        ctx.strokeStyle = getThemeColor(colorVar);
+        ctx.lineWidth = 2.7;
+        ctx.beginPath();
+        DATA.phases.forEach((p,i) => {
+          if (i === 0) ctx.moveTo(x(i), y(p[key]));
+          else ctx.lineTo(x(i), y(p[key]));
+        });
+        ctx.stroke();
+        DATA.phases.forEach((p,i) => {
+          ctx.fillStyle = p.id === selectedPhaseId ? getThemeColor("--text") : getThemeColor(colorVar);
+          ctx.beginPath(); ctx.arc(x(i), y(p[key]), p.id === selectedPhaseId ? 5 : 3.5, 0, Math.PI*2); ctx.fill();
+        });
+      });
+      DATA.phases.forEach((p,i) => {
+        ctx.fillStyle = p.id === selectedPhaseId ? getThemeColor("--accent") : getThemeColor("--muted");
+        ctx.font = p.id === selectedPhaseId ? "bold 12px sans-serif" : "12px sans-serif";
+        ctx.fillText("P"+p.id, x(i)-8, h-14);
+      });
+      ctx.fillStyle = getThemeColor("--muted");
+      ctx.font = "12px sans-serif";
+      ctx.fillText("0", 16, top + plotH + 4);
+    }
+
+    function drawMilestoneChart() {
+      const canvas = $("milestoneChart");
+      if (!canvas) return;
+      const {ctx, w, h} = canvasPrep(canvas);
+      ctx.clearRect(0,0,w,h);
+      const left=145, top=30, right=24, rowH=42;
+      const maxCount = Math.max(...DATA.milestones.map(m => m.phaseIds.length));
+      const colors = {A:"#60a5fa", B:"#34d399", C:"#f59e0b", D:"#c084fc"};
+      DATA.milestones.forEach((m, i) => {
+        const y = top + i * rowH + 4;
+        const bw = ((w-left-right) * (m.phaseIds.length / maxCount));
+        ctx.fillStyle = getThemeColor("--muted");
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillText(m.title.replace("Milestone ",""), 12, y+21);
+        ctx.fillStyle = colors[m.id];
+        ctx.globalAlpha = .75;
+        ctx.fillRect(left, y, bw, 24);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = getThemeColor("--text");
+        ctx.fillText(`${m.phaseIds.length} phases`, left + bw + 10, y+18);
+        ctx.fillStyle = getThemeColor("--muted");
+        ctx.font = "11px sans-serif";
+        ctx.fillText(m.phaseRange, left, y+39);
+      });
+    }
+
+    function scenarioData(kind) {
+      if (kind === "spike") return [0.12,0.18,0.24,0.87,0.22,0.19,0.28,0.31,0.25,0.22,0.2,0.19,0.18,0.24,0.2];
+      if (kind === "lost") return [0.78,0.80,0.82,0.79,0.81,0.76,0.74,0.68,0.25,0.16,0.1,0.08,0.12,0.18,0.22];
+      return [0.62,0.68,0.72,0.74,0.76,0.78,0.80,0.81,0.82,0.84,0.83,0.82,0.81,0.83,0.84];
+    }
+
+    function rollingAverage(arr, windowSize=5) {
+      return arr.map((_, i) => {
+        const slice = arr.slice(Math.max(0, i-windowSize+1), i+1);
+        return slice.reduce((a,b)=>a+b,0)/slice.length;
+      });
+    }
+
+    function drawConfidenceChart(kind="stable") {
+      selectedScenario = kind;
+      document.querySelectorAll(".scenario").forEach(btn => btn.classList.toggle("active", btn.dataset.scenario === kind));
+      const canvas = $("confidenceChart");
+      if (!canvas) return;
+      const data = scenarioData(kind);
+      const avg = rollingAverage(data, 5);
+      const {ctx, w, h} = canvasPrep(canvas);
+      ctx.clearRect(0,0,w,h);
+      const left=46, top=24, right=18, bottom=42;
+      const plotW = w-left-right, plotH = h-top-bottom;
+      drawAxis(ctx,w,h,left,top,right,bottom);
+      for (let i=0;i<=1;i+=0.2) {
+        const y = top + plotH - i*plotH;
+        ctx.strokeStyle = "rgba(180,200,230,.10)";
+        ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(w-right,y); ctx.stroke();
+      }
+      const x = (i) => left + (i/(data.length-1))*plotW;
+      const y = (v) => top + plotH - v*plotH;
+      ctx.strokeStyle = getThemeColor("--warn");
+      ctx.setLineDash([5,5]);
+      ctx.beginPath(); ctx.moveTo(left, y(DATA.thresholds.lock_avg_confidence)); ctx.lineTo(w-right, y(DATA.thresholds.lock_avg_confidence)); ctx.stroke();
+      ctx.setLineDash([]);
+
+      [["confidence", data, "--accent"], ["rolling avg", avg, "--accent2"]].forEach(([name, arr, color]) => {
+        ctx.strokeStyle = getThemeColor(color);
+        ctx.lineWidth = 2.7;
+        ctx.beginPath();
+        arr.forEach((v,i) => { if (i===0) ctx.moveTo(x(i),y(v)); else ctx.lineTo(x(i),y(v)); });
+        ctx.stroke();
+        arr.forEach((v,i) => { ctx.fillStyle = getThemeColor(color); ctx.beginPath(); ctx.arc(x(i),y(v),3.4,0,Math.PI*2); ctx.fill(); });
+      });
+      ctx.fillStyle = getThemeColor("--muted");
+      ctx.font = "12px sans-serif";
+      ctx.fillText("frames", w-60, h-12);
+      ctx.fillText("lock avg threshold 0.70", left+6, y(DATA.thresholds.lock_avg_confidence)-8);
+      const detectedFrames = data.filter(v => v >= DATA.thresholds.detect_confidence).length;
+      const finalAvg = avg[avg.length-1];
+      const lockReady = detectedFrames >= DATA.thresholds.lock_confirm_frames && finalAvg >= DATA.thresholds.lock_avg_confidence;
+      ctx.fillStyle = lockReady ? getThemeColor("--good") : getThemeColor("--warn");
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText(lockReady ? "lock_ready=true" : "lock_ready=false", left, top+8);
+    }
+
+    function renderSimulator() {
+      const ids = ["simX","simConf","simAvg","simFrames","simTof","simTargetVisible","simStable","simAutonomyAllowed","simManualOverride"];
+      ids.forEach(id => $(id).addEventListener("input", updateSimulator));
+      document.querySelectorAll(".scenario").forEach(btn => btn.addEventListener("click", () => drawConfidenceChart(btn.dataset.scenario)));
+      updateSimulator();
+      drawConfidenceChart(selectedScenario);
+    }
+
+    function updateSimulator() {
+      const t = DATA.thresholds;
+      const x = parseFloat($("simX").value);
+      const conf = parseFloat($("simConf").value);
+      const avg = parseFloat($("simAvg").value);
+      const frames = parseInt($("simFrames").value, 10);
+      const tof = parseFloat($("simTof").value);
+      const visible = $("simTargetVisible").checked;
+      const stable = $("simStable").checked;
+      const autonomyAllowed = $("simAutonomyAllowed").checked;
+      const manual = $("simManualOverride").checked;
+
+      $("simXVal").textContent = x.toFixed(2);
+      $("simConfVal").textContent = conf.toFixed(2);
+      $("simAvgVal").textContent = avg.toFixed(2);
+      $("simFramesVal").textContent = `${frames}/${t.lock_confirm_frames}`;
+      $("simTofVal").textContent = `${tof.toFixed(2)} m`;
+
+      const detected = visible && conf >= t.detect_confidence;
+      const lockReady = detected && stable && avg >= t.lock_avg_confidence && frames >= t.lock_confirm_frames;
+      const centered = Math.abs(x) < t.center_deadband;
+      const yaw = detected ? clamp(t.k_yaw * x, -t.max_yaw_rate, t.max_yaw_rate) : 0;
+      const tofSafe = tof > t.tof_close_m;
+      const forwardAllowed = detected && stable && centered && avg >= t.lock_avg_confidence && tofSafe && autonomyAllowed && !manual;
+      const vx = forwardAllowed ? t.slow_forward_speed : 0;
+
+      $("simOutput").innerHTML = `
+        <div class="output-tile"><b>Detected</b><span style="color:${detected ? "var(--good)" : "var(--bad)"}">${detected ? "yes" : "no"}</span></div>
+        <div class="output-tile"><b>Lock ready</b><span style="color:${lockReady ? "var(--good)" : "var(--warn)"}">${lockReady ? "true" : "false"}</span></div>
+        <div class="output-tile"><b>Yaw rate</b><span>${yaw.toFixed(1)}°/s</span></div>
+        <div class="output-tile"><b>vx_body</b><span>${vx.toFixed(2)} m/s</span></div>
+      `;
+
+      const box = $("simBox");
+      const xPct = 50 + x * 42;
+      const yPct = 52;
+      const areaNorm = clamp(0.08 + avg * 0.22, 0.06, 0.32);
+      const size = 80 + areaNorm * 210;
+      box.style.left = xPct + "%";
+      box.style.top = yPct + "%";
+      box.style.width = `${size}px`;
+      box.style.height = `${size * .72}px`;
+      box.style.opacity = visible ? "1" : "0.16";
+      $("simBoxLabel").textContent = `conf=${conf.toFixed(2)} x=${x.toFixed(2)}`;
+      $("cameraReadout").textContent = `centered=${centered ? "yes" : "no"} bbox_area≈${areaNorm.toFixed(2)}`;
+
+      const reasons = [
+        [detected, detected ? "Detection confidence is above threshold." : "No usable detection: target hidden or confidence below detect_confidence.", detected ? "ok" : "bad"],
+        [avg >= t.lock_avg_confidence, avg >= t.lock_avg_confidence ? "Average confidence passes lock threshold." : "Average confidence is below lock threshold.", avg >= t.lock_avg_confidence ? "ok" : "warn"],
+        [frames >= t.lock_confirm_frames, frames >= t.lock_confirm_frames ? "Enough consecutive frames for lock confirmation." : "Not enough consecutive frames yet.", frames >= t.lock_confirm_frames ? "ok" : "warn"],
+        [centered, centered ? "Target is inside center deadband; forward motion may be considered." : "Target is off-center; yaw only, no forward velocity.", centered ? "ok" : "warn"],
+        [tofSafe, tofSafe ? "TOF distance is not too close." : "TOF too close; FC blocks forward motion.", tofSafe ? "ok" : "bad"],
+        [autonomyAllowed && !manual, autonomyAllowed && !manual ? "FC authority conditions are clear." : "Autonomy disallowed or manual override active; FC blocks CV motion.", autonomyAllowed && !manual ? "ok" : "bad"]
+      ];
+      $("simReasons").innerHTML = reasons.map(([_, text, cls]) => `<div class="reason ${cls}">${cls === "ok" ? "✓" : cls === "bad" ? "✕" : "!"} <span>${esc(text)}</span></div>`).join("");
+    }
+
+    function attachControls() {
+      $("themeToggle").addEventListener("click", toggleTheme);
+      $("printBtn").addEventListener("click", () => window.print());
+      $("globalSearch").addEventListener("input", () => {
+        renderPhaseFlow();
+        renderPhaseCards();
+        renderPhaseTable();
+      });
+      $("milestoneFilter").addEventListener("change", () => {
+        renderPhaseFlow();
+        renderPhaseCards();
+        renderPhaseTable();
+      });
+      $("prevPhase").addEventListener("click", () => selectPhase((selectedPhaseId + DATA.phases.length - 1) % DATA.phases.length, false));
+      $("nextPhase").addEventListener("click", () => selectPhase((selectedPhaseId + 1) % DATA.phases.length, false));
+      $("redrawCharts").addEventListener("click", () => {
+        drawProgressionChart();
+        drawMilestoneChart();
+        drawConfidenceChart(selectedScenario);
+        toast("Charts redrawn");
+      });
+      $("clearChecks").addEventListener("click", () => {
+        store.keys().forEach(k => {
+          if (k.startsWith(storagePrefix + "phase:") || k.startsWith(storagePrefix + "first-sprint:")) store.removeItem(k);
+        });
+        renderPhaseDetail();
+        renderPhaseCards();
+        renderFirstSprint();
+        toast("Saved checklists cleared");
+      });
+      window.addEventListener("resize", () => {
+        drawProgressionChart();
+        drawMilestoneChart();
+        drawConfidenceChart(selectedScenario);
+      });
+      document.addEventListener("keydown", e => {
+        if (e.altKey && e.key === "ArrowRight") selectPhase((selectedPhaseId + 1) % DATA.phases.length, false);
+        if (e.altKey && e.key === "ArrowLeft") selectPhase((selectedPhaseId + DATA.phases.length - 1) % DATA.phases.length, false);
+      });
+    }
+
+    function init() {
+      loadTheme();
+      renderMainRule();
+      renderNav();
+      renderPhaseFlow();
+      renderPhaseDetail();
+      renderMilestones();
+      renderPhaseCards();
+      renderThresholdTable();
+      renderMessageInspector();
+      renderSafetyTable();
+      renderTestTable();
+      renderPhaseTable();
+      renderFirstSprint();
+      renderArchitectureSvg();
+      renderStateSvg();
+      renderSequenceSvg();
+      renderSimulator();
+      drawProgressionChart();
+      drawMilestoneChart();
+      attachControls();
+    }
+
+    init();
+  </script>
+</body>
+</html>
